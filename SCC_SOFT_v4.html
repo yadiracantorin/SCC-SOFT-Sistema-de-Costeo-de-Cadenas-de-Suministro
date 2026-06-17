@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SCC-SOFT v3 | Supply Chain Costing</title>
+<script src="xlsx.bundle.js"></script>
+<style>
+:root{
+  --bg:#07111C; --panel:#0B1929; --card:#0F2236; --card2:#132840;
+  --line:#1A3A55; --line2:#0F2236;
+  --accent:#00D4FF; --accent2:#0077B6; --accentD:#004E7C;
+  --green:#00E5A0; --yellow:#FFD166; --red:#EF476F; --orange:#F4A261;
+  --text:#C8DFF0; --dim:#4A7A9B; --white:#E8F4FD;
+  --mono: Consolas, 'Courier New', monospace; --sans: 'Segoe UI', Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:48px;background:linear-gradient(90deg,#020D18,#041830);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 20px;gap:14px;flex-shrink:0;
+}
+.tlogo{font-family:var(--mono);font-size:15px;font-weight:700;
+  letter-spacing:3px;color:var(--accent);}
+.tlogo span{color:var(--white);}
+.tsep{width:1px;height:20px;background:var(--line);}
+.tsub{font-size:11px;color:var(--dim);}
+.tver{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--accent);
+  background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);
+  padding:3px 8px;border-radius:2px;letter-spacing:1px;}
+.tstatus{font-family:var(--mono);font-size:10px;color:var(--dim);
+  margin-left:12px;max-width:500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tstatus.ok{color:var(--green);}
+.tstatus.err{color:var(--red);}
+.tstatus.warn{color:var(--yellow);}
+
+/* ── LAYOUT ── */
+.layout{display:flex;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:200px;background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:10px 8px;gap:2px;
+  overflow-y:auto;flex-shrink:0;
+}
+.sg{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--accent);
+  letter-spacing:1.5px;padding:10px 8px 4px;opacity:.6;}
+.nav{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:4px;
+  border:none;background:transparent;color:var(--dim);font-family:var(--sans);
+  font-size:11px;cursor:pointer;text-align:left;width:100%;transition:.15s;
+  position:relative;
+}
+.nav:hover{background:var(--card2);color:var(--text);}
+.nav.on{background:linear-gradient(90deg,var(--accentD),transparent);
+  color:var(--white);font-weight:600;border-left:2px solid var(--accent);
+  padding-left:8px;}
+.nav .ico{font-size:12px;min-width:14px;}
+.npill{margin-left:auto;font-family:var(--mono);font-size:8px;
+  background:rgba(0,212,255,.12);color:var(--accent);
+  padding:1px 5px;border-radius:8px;}
+.hr{height:1px;background:var(--line);margin:5px 4px;}
+.btn{
+  display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:4px;
+  border:none;font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;width:100%;transition:.15s;
+}
+.btn:hover{filter:brightness(1.12);}
+.btn:active{transform:scale(.98);}
+.b-file{background:linear-gradient(135deg,#1044B8,#0833A0);color:#fff;}
+.b-demo{background:var(--card2);color:var(--dim);border:1px solid var(--line);}
+.b-demo:hover{color:var(--text);}
+.b-calc{background:linear-gradient(135deg,#00875A,#006644);color:#fff;}
+.b-exp{background:linear-gradient(135deg,#B91C1C,#991B1B);color:#fff;}
+.b-tpl{background:linear-gradient(135deg,#92400E,#78350F);color:#FFD166;}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.content{flex:1;overflow:auto;padding:18px 20px;}
+
+/* ── TITLES ── */
+.ptitle{font-size:14px;font-weight:700;color:var(--white);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;}
+.ptitle small{font-size:10px;color:var(--dim);font-weight:400;margin-left:6px;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;}
+.tab{padding:5px 12px;border-radius:3px;border:1px solid var(--line);
+  background:var(--card);color:var(--dim);font-size:10px;cursor:pointer;
+  font-family:var(--mono);transition:.15s;letter-spacing:.5px;}
+.tab:hover{border-color:var(--accent);color:var(--accent);}
+.tab.on{background:var(--accentD);color:#fff;border-color:var(--accent);font-weight:700;}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:8px;margin-bottom:16px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);}
+.clbl{font-family:var(--mono);font-size:9px;color:var(--dim);margin-bottom:4px;letter-spacing:.5px;}
+.cval{font-size:20px;font-weight:700;color:var(--accent);font-family:var(--mono);}
+.cval.sm{font-size:13px;}
+.cval.green{color:var(--green);}
+.cval.yellow{color:var(--yellow);}
+.cval.red{color:var(--red);}
+
+/* ── ALERTS ── */
+.alert{padding:10px 14px;border-radius:4px;font-size:11px;margin-bottom:12px;}
+.a-warn{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);color:#fde68a;}
+.a-err{background:rgba(239,71,111,.08);border:1px solid rgba(239,71,111,.3);color:#fca5a5;}
+.a-ok{background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.3);color:#6ee7b7;}
+.a-info{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);color:var(--text);}
+
+/* ── TABLES ── */
+.twrap{overflow:auto;border-radius:5px;border:1px solid var(--line);margin-bottom:14px;}
+table{border-collapse:collapse;width:100%;font-size:11px;}
+th{background:var(--card);color:var(--white);padding:6px 8px;text-align:center;
+  font-weight:700;font-size:10px;border:1px solid var(--line);white-space:nowrap;
+  font-family:var(--mono);letter-spacing:.3px;}
+th.sub{background:#091E30;font-size:9px;color:#4A9CC8;}
+th.sub2{background:#071626;font-size:8px;color:#336680;}
+tbody tr{background:var(--card);}
+tbody tr:nth-child(even){background:var(--card2);}
+tbody tr:hover{background:#182F47;}
+td{padding:5px 8px;border:1px solid var(--line);text-align:right;
+  white-space:nowrap;font-family:var(--mono);font-size:10px;}
+td.L{text-align:left;font-family:var(--sans);font-size:11px;}
+td.C{text-align:center;}
+.trow{background:#041830!important;}
+.trow td{color:var(--accent);font-weight:700;}
+.bdg{display:inline-block;padding:2px 6px;border-radius:10px;
+  font-size:9px;font-weight:700;font-family:var(--mono);}
+.av  {background:#14532d;color:#4ade80;}
+.navn{background:#78350f;color:#fcd34d;}
+.navi{background:#7f1d1d;color:#fca5a5;}
+
+/* ── DROPZONE ── */
+.dz{border:2px dashed var(--line);border-radius:8px;padding:50px 20px;
+  text-align:center;cursor:pointer;transition:.2s;margin-bottom:20px;}
+.dz:hover,.dz.over{border-color:var(--accent);background:rgba(0,212,255,.03);}
+.dz h3{font-size:15px;font-weight:700;color:var(--white);margin:10px 0 6px;}
+.dz p{font-size:11px;color:var(--dim);}
+
+/* ── GRID ── */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr;}}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+.mhead{background:#041830;padding:7px 12px;font-family:var(--mono);
+  font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.5px;
+  border-bottom:1px solid var(--line);}
+
+/* ── BAR CHART ── */
+.barchart{padding:14px;}
+.barrow{margin-bottom:8px;}
+.barlbl{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.barlbl span:first-child{color:var(--text);font-family:var(--sans);}
+.barlbl span:last-child{color:var(--accent);font-family:var(--mono);}
+.bartrack{background:var(--line);border-radius:2px;height:8px;}
+.barfill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tlogo">SCC<span>-SOFT</span></div>
+  <div class="tsep"></div>
+  <div class="tsub">Supply Chain Costing — Modelo ABC</div>
+  <div class="tstatus" id="sb">Listo. Cargue su plantilla Excel o use "Demo".</div>
+  <div class="tver">v3.0 | © 2026 Yadira Cantorin</div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sg">ACCIONES</div>
+    <button class="btn b-file" onclick="document.getElementById('fi').click()">📂 Cargar Excel</button>
+    <input type="file" id="fi" accept=".xlsx,.xlsm" style="display:none" onchange="onFile(this)">
+    <button class="btn b-demo" onclick="loadDemo()">🎯 Demo</button>
+    <button class="btn b-calc" onclick="runCalc()">▶ Calcular</button>
+    <button class="btn b-exp"  onclick="exportReport()">📤 Exportar</button>
+    <button class="btn b-tpl"  onclick="downloadTemplate()">⬇ Plantilla</button>
+    <div class="hr"></div>
+    <div class="sg">VISTAS</div>
+    <button class="nav on" id="n-dash"     onclick="go('dash')">    <span class="ico">🏠</span>Dashboard</button>
+    <button class="nav"    id="n-maestros" onclick="go('maestros')"><span class="ico">📋</span>Maestros</button>
+    <div class="hr"></div>
+    <div class="sg">PROCESO COSTEO</div>
+    <button class="nav" id="n-asme"  onclick="go('asme')"> <span class="ico">🗺</span>ASME Costeo</button>
+    <button class="nav" id="n-asme2" onclick="go('asme2')"><span class="ico">💰</span>ASME + Costos</button>
+    <button class="nav" id="n-p1"    onclick="go('p1')">   <span class="ico">📦</span>P1 — CMD<span class="npill">mat</span></button>
+    <button class="nav" id="n-p3"    onclick="go('p3')">   <span class="ico">👷</span>P3 — CPD<span class="npill">pers</span></button>
+    <button class="nav" id="n-p4a"   onclick="go('p4a')">  <span class="ico">🔀</span>P4a — CI→CA</button>
+    <button class="nav" id="n-p4b"   onclick="go('p4b')">  <span class="ico">🔀</span>P4b — CI→Act.</button>
+    <button class="nav" id="n-res"   onclick="go('res')">  <span class="ico">📊</span>Resumen Costos</button>
+    <button class="nav" id="n-p4c"   onclick="go('p4c')">  <span class="ico">🎯</span>P4c — Act→OC</button>
+    <div class="hr"></div>
+    <div class="sg">ANÁLISIS</div>
+    <button class="nav" id="n-anal" onclick="go('anal')"><span class="ico">📈</span>Análisis Valor</button>
+  </nav>
+
+  <div class="main">
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const S = {
+  loaded:false, calculated:false,
+  // Maestros
+  personal:[],        // {nombre, costo_mes, horas_ef, tasa}
+  materiales:[],      // {nombre, unid_f, costo_f, cant_f, equiv, unid_c, costo_u}
+  centros:[],         // {nombre_ca, personas_ind}
+  costos_ind:[],      // {nombre_ci, costo}
+  actividades:[],     // {ca, actividad, clasificacion, participa_cadena}
+  recursos_ind:[],    // {nombre_recurso}
+  // Consumos
+  cons_personal:[],   // {actividad, persona, horas}
+  cons_materiales:[], // {actividad, material, cantidad}
+  cons_indirectos:[], // {actividad, recurso}
+  // Config inductores
+  p4a_ind:[],         // {elemento_ci, ca, inductor, valor}
+  p4b_ind:[],         // {ca, elemento_ci, inductor, actividad, valor}
+  p4c_oc:[],          // {codigo_oc, descripcion, magnitud, cantidad}
+  p4c_ind:[],         // {actividad, inductor, oc_vals:{OC01:v,...}}
+  // Resultados calculados
+  r_cmd:[],           // {actividad, ca, clasif, hrs, mats:{mat:{cant,costo}}, total}
+  r_cpd:[],           // {actividad, ca, clasif, hrs, pers:{p:{hrs,costo}}, total}
+  r_p4a:[],           // {elem_ci, costo, inductor, por_ca:{ca:val}, total}
+  r_p4a2:[],          // {elem_ci, costo, por_ca:{ca:val}, total}
+  r_p4b:{},           // {ca: {elem_ci: {actividad: val}}}
+  r_p4b2:{},          // {ca: {actividad: total_ci}}
+  r_resumen:[],       // {actividad,ca,clasif,hrs,cmd,cpd,ci,total,pct}
+  r_p4c:[],           // {actividad,ca,costo,inductor,por_oc:{},total}
+  r_oc_totales:{},    // {cod_oc: total}
+};
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+const f=(v,d=2)=>{if(v==null||v==='')return '—';const n=+v;if(isNaN(n))return String(v);return n.toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const pct=v=>f(v)+'%';
+const bdg=cl=>`<span class="bdg ${(cl||'').toLowerCase()}">${cl||'—'}</span>`;
+const sn=(v,d=2)=>typeof v==='number'?f(v,d):(v||'');
+function status(msg,type=''){const el=document.getElementById('sb');el.textContent=msg;el.className='tstatus'+(type?' '+type:'');}
+function num(v){if(v==null||v==='')return 0;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n;}
+function str(v){return v==null?'':String(v).trim();}
+function isX(v){return v!=null&&str(v)!==''&&str(v)!=='0';}
+
+// Actividades que participan en la cadena
+function cadenaActs(){return S.actividades.filter(a=>a.participa_cadena==='S');}
+// CAs que participan (al menos una actividad con S)
+function cadenaCAs(){return [...new Set(cadenaActs().map(a=>a.ca))];}
+
+// ═══════════════════════════════════════════════════════════════
+// PARSE EXCEL
+// ═══════════════════════════════════════════════════════════════
+function sheetToArr(wb,name){
+  if(!wb.Sheets[name])return[];
+  return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:null,raw:true});
+}
+function parseSheet(rows){
+  // Encuentra primera fila que sea cabecera (contiene strings, no vacía)
+  let hdrRow=-1;
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    if(r&&r.filter(v=>v!=null&&str(v)!=='').length>=2&&
+       r.some(v=>typeof v==='string'&&v.length>2)){hdrRow=i;break;}
+  }
+  if(hdrRow<0)return[];
+  const hdrs=rows[hdrRow].map(v=>str(v).toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,''));
+  const result=[];
+  for(let i=hdrRow+1;i<rows.length;i++){
+    const r=rows[i];
+    if(!r||!r.some(v=>v!=null&&str(v)!==''))continue;
+    const obj={};
+    hdrs.forEach((h,j)=>{if(h)obj[h]=r[j]!=null?r[j]:null;});
+    if(Object.values(obj).some(v=>v!=null&&str(v)!==''))result.push(obj);
+  }
+  return result;
+}
+
+// Para P4c — dos tablas en la misma hoja
+function parseP4cSheet(rows){
+  // Tabla 1: busca "codigo_oc" como cabecera
+  let t1Hdr=-1,t2Hdr=-1;
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];if(!r)continue;
+    const s=r.map(v=>str(v).toLowerCase());
+    if(s.some(v=>v.includes('codigo_oc')||v.includes('codigo oc')))t1Hdr=i;
+    if(s.some(v=>v.includes('actividad'))&&s.some(v=>v.includes('inductor'))&&
+       s.some(v=>v.includes('oc')))t2Hdr=i;
+  }
+  const ocs=[],inds=[];
+  if(t1Hdr>=0){
+    const hdrs=rows[t1Hdr].map(v=>str(v).toLowerCase().trim());
+    for(let i=t1Hdr+1;i<rows.length;i++){
+      const r=rows[i];if(!r)continue;
+      if(i===t2Hdr)break;
+      if(!r[0]||!str(r[0]).toLowerCase().startsWith('oc'))continue;
+      const o={};hdrs.forEach((h,j)=>o[h.replace(/\s/g,'_')]=r[j]);
+      if(o.codigo_oc)ocs.push({
+        codigo_oc:str(o.codigo_oc),
+        descripcion:str(o.descripcion||o.descripci_n||''),
+        magnitud:str(o.magnitud||''),
+        cantidad:num(o.cantidad||0)
+      });
+    }
+  }
+  if(t2Hdr>=0){
+    const hdrs=rows[t2Hdr].map(v=>str(v).trim());
+    const ocCols=hdrs.reduce((acc,h,i)=>{if(h.match(/^OC\s*\d+/i))acc[h.replace(/\s+/,'_')]=i;return acc;},{});
+    for(let i=t2Hdr+1;i<rows.length;i++){
+      const r=rows[i];if(!r||!r[0])continue;
+      const ov={};
+      Object.entries(ocCols).forEach(([k,j])=>ov[k]=num(r[j]||0));
+      inds.push({actividad:str(r[0]),inductor:str(r[1]||''),oc_vals:ov});
+    }
+  }
+  return{ocs,inds};
+}
+
+function parseWorkbook(wb,fname){
+  try{
+    S.personal   = parseSheet(sheetToArr(wb,'Maestros_Personal')).map(r=>({
+      nombre:str(r.nombre||r.name||''),
+      costo_mes:num(r.costo_mes||r.costo||0),
+      horas_ef:num(r.horas_efectivas||r.horas||0),
+      tasa:0
+    })).filter(r=>r.nombre);
+    S.personal.forEach(p=>p.tasa=p.horas_ef>0?p.costo_mes/p.horas_ef:0);
+
+    S.materiales = parseSheet(sheetToArr(wb,'Maestros_Materiales')).map(r=>({
+      nombre:str(r.nombre||''),
+      unid_f:str(r.unidad_factura||r.unid_f||''),
+      costo_f:num(r.costo_factura||r.costo_f||0),
+      cant_f:num(r.cantidad_factura||r.cant_f||0),
+      equiv:str(r.equivalencia||r.equiv||''),
+      unid_c:str(r.unidad_consumo||r.unid_c||''),
+      costo_u:num(r.costo_unitario||r.costo_u||0)
+    })).filter(r=>r.nombre);
+
+    S.centros    = parseSheet(sheetToArr(wb,'Maestros_CentrosActividad')).map(r=>({
+      nombre_ca:str(r.nombre_ca||r.nombre||''),
+      personas_ind:num(r.personas_indirectas||r.personas_ind||0)
+    })).filter(r=>r.nombre_ca);
+
+    S.costos_ind = parseSheet(sheetToArr(wb,'Maestros_CostosIndirectos')).map(r=>({
+      nombre_ci:str(r.nombre_ci||r.nombre||''),
+      costo:num(r.costo||0)
+    })).filter(r=>r.nombre_ci);
+
+    S.actividades= parseSheet(sheetToArr(wb,'Maestros_Actividades')).map(r=>({
+      ca:str(r.ca||''),
+      actividad:str(r.actividad||''),
+      clasificacion:str(r.clasificacion||r.clasificaci_n||'AV').toUpperCase(),
+      participa_cadena:str(r.participa_cadena||'N').toUpperCase()
+    })).filter(r=>r.actividad);
+
+    S.recursos_ind=parseSheet(sheetToArr(wb,'Maestros_RecursosIndirectos')).map(r=>({
+      nombre_recurso:str(r.nombre_recurso||r.nombre||'')
+    })).filter(r=>r.nombre_recurso);
+
+    S.cons_personal  =parseSheet(sheetToArr(wb,'Consumos_Personal')).map(r=>({
+      actividad:str(r.actividad||''),persona:str(r.persona||''),
+      horas:num(r.horas_efectivas||r.horas||0)
+    })).filter(r=>r.actividad&&r.persona&&r.horas>0);
+
+    S.cons_materiales=parseSheet(sheetToArr(wb,'Consumos_Materiales')).map(r=>({
+      actividad:str(r.actividad||''),material:str(r.material||''),
+      cantidad:num(r.cantidad||0)
+    })).filter(r=>r.actividad&&r.material&&r.cantidad>0);
+
+    S.cons_indirectos=parseSheet(sheetToArr(wb,'Consumos_Indirectos')).map(r=>({
+      actividad:str(r.actividad||''),recurso:str(r.recurso_indirecto||r.recurso||'')
+    })).filter(r=>r.actividad&&r.recurso);
+
+    S.p4a_ind    =parseSheet(sheetToArr(wb,'Config_P4a_Inductores')).map(r=>({
+      elemento_ci:str(r.elemento_ci||r.elemento||''),
+      ca:str(r.ca||''),inductor:str(r.inductor||''),
+      valor:num(r.valor||0)
+    })).filter(r=>r.elemento_ci&&r.ca);
+
+    S.p4b_ind    =parseSheet(sheetToArr(wb,'Config_P4b_Inductores')).map(r=>({
+      ca:str(r.ca||''),elemento_ci:str(r.elemento_ci||r.elemento||''),
+      inductor:str(r.inductor||''),actividad:str(r.actividad||''),
+      valor:num(r.valor||0)
+    })).filter(r=>r.ca&&r.elemento_ci&&r.actividad&&r.valor>0);
+
+    const p4cRows=sheetToArr(wb,'Config_P4c_Inductores');
+    const{ocs,inds}=parseP4cSheet(p4cRows);
+    S.p4c_oc=ocs; S.p4c_ind=inds;
+
+    S.loaded=true; S.calculated=false;
+    status(`✅ Cargado: ${fname} — ${S.actividades.length} actividades, `+
+      `${S.personal.length} personal, ${cadenaActs().length} en cadena`,'ok');
+    go('dash');
+  }catch(e){
+    status('❌ Error parseando Excel: '+e.message,'err');
+    console.error(e);
+  }
+}
+
+function onFile(inp){
+  const file=inp.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    try{const wb=XLSX.read(e.target.result,{type:'array'});parseWorkbook(wb,file.name);}
+    catch(e){status('❌ '+e.message,'err');}
+  };
+  rd.readAsArrayBuffer(file);inp.value='';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DEMO DATA
+// ═══════════════════════════════════════════════════════════════
+function loadDemo(){
+  S.personal=[
+    {nombre:'Jefe Producción',costo_mes:6400,horas_ef:192,tasa:33.3333},
+    {nombre:'Jefe Logística', costo_mes:5680,horas_ef:192,tasa:29.5833},
+    {nombre:'Analista',       costo_mes:2465,horas_ef:192,tasa:12.8385},
+    {nombre:'Auxiliar',       costo_mes:1856,horas_ef:192,tasa:9.6667},
+    {nombre:'Operario',       costo_mes:1285,horas_ef:168,tasa:7.6488},
+  ];
+  S.materiales=[
+    {nombre:'Papel Bond',unid_f:'Caja', costo_f:1946,cant_f:10,equiv:'1 caja=10 paq x 500 Unid',unid_c:'Unid',costo_u:0.032983},
+    {nombre:'Zuncho',    unid_f:'Rollo',costo_f:1170,cant_f:18,equiv:'1 rollo=100 mt',           unid_c:'Mt',  costo_u:0.550847},
+    {nombre:'Etiqueta',  unid_f:'Caja', costo_f:192, cant_f:12,equiv:'1 Caja=1,000 etiquetas',   unid_c:'Unid',costo_u:0.013559},
+  ];
+  S.centros=[
+    {nombre_ca:'Producción',  personas_ind:15},{nombre_ca:'Logistica',    personas_ind:8},
+    {nombre_ca:'Almacén',     personas_ind:4}, {nombre_ca:'Calidad',      personas_ind:3},
+    {nombre_ca:'Planeamiento',personas_ind:5}, {nombre_ca:'Ingenieria',   personas_ind:6},
+    {nombre_ca:'Administración',personas_ind:25},{nombre_ca:'Ventas',     personas_ind:18},
+  ];
+  S.costos_ind=[
+    {nombre_ci:'Personal indirecto',     costo:35490},
+    {nombre_ci:'Material indir. cinta',  costo:2490},
+    {nombre_ci:'Material indir. otros',  costo:3590},
+    {nombre_ci:'Energía Eléctrica',      costo:19650},
+    {nombre_ci:'Depreciación PC',        costo:1268},
+    {nombre_ci:'Depreciación Impresora', costo:846},
+    {nombre_ci:'Internet',               costo:590},
+    {nombre_ci:'Teléfono',               costo:5763},
+    {nombre_ci:'Depreciación equipos',   costo:2684},
+    {nombre_ci:'Seguros planta',         costo:456},
+  ];
+  S.actividades=[
+    {ca:'Producción',actividad:'Elaborar requerimiento',          clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Producción',actividad:'Revisar pedido',                  clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Producción',actividad:'Enviar pedido a logística',        clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Producción',actividad:'Recibir pedido',                  clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Producción',actividad:'Tomar tiempos',                   clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Producción',actividad:'Supervisar producción',           clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Producción',actividad:'Realizar mantenimiento',          clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Producción',actividad:'Controlar calidad',               clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Producción',actividad:'Supervisar Seguridad',            clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Producción',actividad:'Estimar Productividad',           clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Logistica', actividad:'Verificar stock',                 clasificacion:'NAVI',participa_cadena:'S'},
+    {ca:'Logistica', actividad:'Determinar lote compra',           clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Logistica', actividad:'Cotizar proveedores',              clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Logistica', actividad:'Emitir orden compra',              clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Logistica', actividad:'Aprobar pedido',                  clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Logistica', actividad:'Realizar informes de rendimiento',clasificacion:'NAVN',participa_cadena:'N'},
+    {ca:'Almacén',   actividad:'Codificar y registrar ingreso',   clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Enviar orden salida a jefe log.', clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Registrar orden de salida',        clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Preparar pedido',                 clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Entregar pedido área solicitante',clasificacion:'AV',  participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Archivar pedido y orden de sal.', clasificacion:'NAVN',participa_cadena:'S'},
+    {ca:'Almacén',   actividad:'Emitir reportes de gestión',      clasificacion:'NAVN',participa_cadena:'N'},
+  ];
+  S.recursos_ind=[
+    {nombre_recurso:'Material indir. cinta'},{nombre_recurso:'Depreciación PC'},
+    {nombre_recurso:'Depreciación Impresora'},{nombre_recurso:'Internet'},
+    {nombre_recurso:'Teléfono'},{nombre_recurso:'Energía Eléctrica'},
+  ];
+  S.cons_personal=[
+    {actividad:'Elaborar requerimiento',          persona:'Analista',         horas:280},
+    {actividad:'Revisar pedido',                  persona:'Jefe Producción',  horas:128},
+    {actividad:'Enviar pedido a logística',        persona:'Analista',         horas:64},
+    {actividad:'Recibir pedido',                  persona:'Analista',         horas:48},
+    {actividad:'Verificar stock',                 persona:'Jefe Logística',   horas:7.1},
+    {actividad:'Verificar stock',                 persona:'Analista',         horas:8.5},
+    {actividad:'Determinar lote compra',           persona:'Auxiliar',         horas:91},
+    {actividad:'Cotizar proveedores',              persona:'Auxiliar',         horas:120},
+    {actividad:'Emitir orden compra',              persona:'Auxiliar',         horas:80},
+    {actividad:'Aprobar pedido',                  persona:'Jefe Logística',   horas:45},
+    {actividad:'Codificar y registrar ingreso',   persona:'Operario',         horas:192},
+    {actividad:'Enviar orden salida a jefe log.', persona:'Auxiliar',         horas:88},
+    {actividad:'Registrar orden de salida',        persona:'Operario',         horas:130},
+    {actividad:'Preparar pedido',                 persona:'Operario',         horas:360},
+    {actividad:'Entregar pedido área solicitante',persona:'Operario',         horas:96},
+    {actividad:'Archivar pedido y orden de sal.', persona:'Auxiliar',         horas:48},
+  ];
+  S.cons_materiales=[
+    {actividad:'Elaborar requerimiento',          material:'Papel Bond',cantidad:75},
+    {actividad:'Enviar pedido a logística',        material:'Papel Bond',cantidad:60},
+    {actividad:'Determinar lote compra',           material:'Papel Bond',cantidad:32},
+    {actividad:'Cotizar proveedores',              material:'Papel Bond',cantidad:40},
+    {actividad:'Emitir orden compra',              material:'Papel Bond',cantidad:36},
+    {actividad:'Codificar y registrar ingreso',   material:'Papel Bond',cantidad:18},
+    {actividad:'Codificar y registrar ingreso',   material:'Etiqueta',  cantidad:150},
+    {actividad:'Enviar orden salida a jefe log.', material:'Papel Bond',cantidad:60},
+    {actividad:'Enviar orden salida a jefe log.', material:'Etiqueta',  cantidad:41},
+    {actividad:'Registrar orden de salida',        material:'Papel Bond',cantidad:70},
+    {actividad:'Registrar orden de salida',        material:'Etiqueta',  cantidad:60},
+    {actividad:'Preparar pedido',                 material:'Zuncho',    cantidad:26},
+    {actividad:'Preparar pedido',                 material:'Etiqueta',  cantidad:240},
+    {actividad:'Archivar pedido y orden de sal.', material:'Papel Bond',cantidad:46},
+  ];
+  S.cons_indirectos=[
+    {actividad:'Elaborar requerimiento',          recurso:'Depreciación PC'},
+    {actividad:'Elaborar requerimiento',          recurso:'Depreciación Impresora'},
+    {actividad:'Elaborar requerimiento',          recurso:'Internet'},
+    {actividad:'Elaborar requerimiento',          recurso:'Energía Eléctrica'},
+    {actividad:'Revisar pedido',                  recurso:'Depreciación PC'},
+    {actividad:'Revisar pedido',                  recurso:'Internet'},
+    {actividad:'Revisar pedido',                  recurso:'Energía Eléctrica'},
+    {actividad:'Enviar pedido a logística',        recurso:'Depreciación PC'},
+    {actividad:'Enviar pedido a logística',        recurso:'Depreciación Impresora'},
+    {actividad:'Enviar pedido a logística',        recurso:'Internet'},
+    {actividad:'Enviar pedido a logística',        recurso:'Teléfono'},
+    {actividad:'Enviar pedido a logística',        recurso:'Energía Eléctrica'},
+    {actividad:'Recibir pedido',                  recurso:'Depreciación PC'},
+    {actividad:'Recibir pedido',                  recurso:'Internet'},
+    {actividad:'Recibir pedido',                  recurso:'Teléfono'},
+    {actividad:'Recibir pedido',                  recurso:'Energía Eléctrica'},
+    {actividad:'Verificar stock',                 recurso:'Depreciación PC'},
+    {actividad:'Verificar stock',                 recurso:'Internet'},
+    {actividad:'Verificar stock',                 recurso:'Energía Eléctrica'},
+    {actividad:'Determinar lote compra',           recurso:'Depreciación PC'},
+    {actividad:'Determinar lote compra',           recurso:'Depreciación Impresora'},
+    {actividad:'Determinar lote compra',           recurso:'Internet'},
+    {actividad:'Determinar lote compra',           recurso:'Teléfono'},
+    {actividad:'Determinar lote compra',           recurso:'Energía Eléctrica'},
+    {actividad:'Cotizar proveedores',              recurso:'Depreciación PC'},
+    {actividad:'Cotizar proveedores',              recurso:'Depreciación Impresora'},
+    {actividad:'Cotizar proveedores',              recurso:'Internet'},
+    {actividad:'Cotizar proveedores',              recurso:'Teléfono'},
+    {actividad:'Cotizar proveedores',              recurso:'Energía Eléctrica'},
+    {actividad:'Emitir orden compra',              recurso:'Depreciación PC'},
+    {actividad:'Emitir orden compra',              recurso:'Depreciación Impresora'},
+    {actividad:'Emitir orden compra',              recurso:'Internet'},
+    {actividad:'Emitir orden compra',              recurso:'Teléfono'},
+    {actividad:'Emitir orden compra',              recurso:'Energía Eléctrica'},
+    {actividad:'Aprobar pedido',                  recurso:'Depreciación PC'},
+    {actividad:'Aprobar pedido',                  recurso:'Internet'},
+    {actividad:'Aprobar pedido',                  recurso:'Teléfono'},
+    {actividad:'Aprobar pedido',                  recurso:'Energía Eléctrica'},
+    {actividad:'Codificar y registrar ingreso',   recurso:'Depreciación PC'},
+    {actividad:'Codificar y registrar ingreso',   recurso:'Depreciación Impresora'},
+    {actividad:'Codificar y registrar ingreso',   recurso:'Internet'},
+    {actividad:'Codificar y registrar ingreso',   recurso:'Energía Eléctrica'},
+    {actividad:'Enviar orden salida a jefe log.', recurso:'Depreciación PC'},
+    {actividad:'Enviar orden salida a jefe log.', recurso:'Depreciación Impresora'},
+    {actividad:'Enviar orden salida a jefe log.', recurso:'Internet'},
+    {actividad:'Enviar orden salida a jefe log.', recurso:'Teléfono'},
+    {actividad:'Enviar orden salida a jefe log.', recurso:'Energía Eléctrica'},
+    {actividad:'Registrar orden de salida',        recurso:'Depreciación PC'},
+    {actividad:'Registrar orden de salida',        recurso:'Depreciación Impresora'},
+    {actividad:'Registrar orden de salida',        recurso:'Internet'},
+    {actividad:'Registrar orden de salida',        recurso:'Energía Eléctrica'},
+    {actividad:'Preparar pedido',                 recurso:'Material indir. cinta'},
+    {actividad:'Preparar pedido',                 recurso:'Energía Eléctrica'},
+    {actividad:'Entregar pedido área solicitante',recurso:'Material indir. cinta'},
+    {actividad:'Entregar pedido área solicitante',recurso:'Energía Eléctrica'},
+    {actividad:'Archivar pedido y orden de sal.', recurso:'Depreciación PC'},
+    {actividad:'Archivar pedido y orden de sal.', recurso:'Depreciación Impresora'},
+    {actividad:'Archivar pedido y orden de sal.', recurso:'Internet'},
+    {actividad:'Archivar pedido y orden de sal.', recurso:'Teléfono'},
+    {actividad:'Archivar pedido y orden de sal.', recurso:'Energía Eléctrica'},
+  ];
+  S.p4a_ind=[
+    {elemento_ci:'Personal indirecto',    ca:'Producción',    inductor:'Remun directa', valor:15210.3},
+    {elemento_ci:'Personal indirecto',    ca:'Almacén',       inductor:'Remun directa', valor:4256.2},
+    {elemento_ci:'Personal indirecto',    ca:'Calidad',       inductor:'Remun directa', valor:3546.2},
+    {elemento_ci:'Personal indirecto',    ca:'Planeamiento',  inductor:'Remun directa', valor:5126.8},
+    {elemento_ci:'Personal indirecto',    ca:'Ingenieria',    inductor:'Remun directa', valor:7350.5},
+    {elemento_ci:'Material indir. cinta', ca:'Almacén',       inductor:'Directo',       valor:1},
+    {elemento_ci:'Material indir. otros', ca:'Producción',    inductor:'% Asignación',  valor:0.45},
+    {elemento_ci:'Material indir. otros', ca:'Logistica',     inductor:'% Asignación',  valor:0.03},
+    {elemento_ci:'Material indir. otros', ca:'Almacén',       inductor:'% Asignación',  valor:0.05},
+    {elemento_ci:'Material indir. otros', ca:'Calidad',       inductor:'% Asignación',  valor:0.02},
+    {elemento_ci:'Material indir. otros', ca:'Planeamiento',  inductor:'% Asignación',  valor:0.06},
+    {elemento_ci:'Material indir. otros', ca:'Ingenieria',    inductor:'% Asignación',  valor:0.10},
+    {elemento_ci:'Material indir. otros', ca:'Administración',inductor:'% Asignación',  valor:0.08},
+    {elemento_ci:'Material indir. otros', ca:'Ventas',        inductor:'% Asignación',  valor:0.21},
+    {elemento_ci:'Energía Eléctrica',     ca:'Producción',    inductor:'Kw-Hr',         valor:198.4},
+    {elemento_ci:'Energía Eléctrica',     ca:'Logistica',     inductor:'Kw-Hr',         valor:5.8},
+    {elemento_ci:'Energía Eléctrica',     ca:'Almacén',       inductor:'Kw-Hr',         valor:12.6},
+    {elemento_ci:'Energía Eléctrica',     ca:'Calidad',       inductor:'Kw-Hr',         valor:8.7},
+    {elemento_ci:'Energía Eléctrica',     ca:'Planeamiento',  inductor:'Kw-Hr',         valor:10.4},
+    {elemento_ci:'Energía Eléctrica',     ca:'Ingenieria',    inductor:'Kw-Hr',         valor:9.6},
+    {elemento_ci:'Energía Eléctrica',     ca:'Administración',inductor:'Kw-Hr',         valor:25.1},
+    {elemento_ci:'Energía Eléctrica',     ca:'Ventas',        inductor:'Kw-Hr',         valor:30.4},
+    {elemento_ci:'Depreciación PC',       ca:'Producción',    inductor:'# Pcs',         valor:15},
+    {elemento_ci:'Depreciación PC',       ca:'Logistica',     inductor:'# Pcs',         valor:6},
+    {elemento_ci:'Depreciación PC',       ca:'Almacén',       inductor:'# Pcs',         valor:4},
+    {elemento_ci:'Depreciación PC',       ca:'Calidad',       inductor:'# Pcs',         valor:3},
+    {elemento_ci:'Depreciación PC',       ca:'Planeamiento',  inductor:'# Pcs',         valor:5},
+    {elemento_ci:'Depreciación PC',       ca:'Ingenieria',    inductor:'# Pcs',         valor:6},
+    {elemento_ci:'Depreciación PC',       ca:'Administración',inductor:'# Pcs',         valor:20},
+    {elemento_ci:'Depreciación PC',       ca:'Ventas',        inductor:'# Pcs',         valor:26},
+    {elemento_ci:'Depreciación Impresora',ca:'Producción',    inductor:'# Impresora',   valor:5},
+    {elemento_ci:'Depreciación Impresora',ca:'Logistica',     inductor:'# Impresora',   valor:2},
+    {elemento_ci:'Depreciación Impresora',ca:'Almacén',       inductor:'# Impresora',   valor:3},
+    {elemento_ci:'Depreciación Impresora',ca:'Calidad',       inductor:'# Impresora',   valor:2},
+    {elemento_ci:'Depreciación Impresora',ca:'Planeamiento',  inductor:'# Impresora',   valor:2},
+    {elemento_ci:'Depreciación Impresora',ca:'Ingenieria',    inductor:'# Impresora',   valor:3},
+    {elemento_ci:'Depreciación Impresora',ca:'Administración',inductor:'# Impresora',   valor:6},
+    {elemento_ci:'Depreciación Impresora',ca:'Ventas',        inductor:'# Impresora',   valor:8},
+    {elemento_ci:'Internet',              ca:'Producción',    inductor:'# Pcs',         valor:15},
+    {elemento_ci:'Internet',              ca:'Logistica',     inductor:'# Pcs',         valor:6},
+    {elemento_ci:'Internet',              ca:'Almacén',       inductor:'# Pcs',         valor:4},
+    {elemento_ci:'Internet',              ca:'Calidad',       inductor:'# Pcs',         valor:3},
+    {elemento_ci:'Internet',              ca:'Planeamiento',  inductor:'# Pcs',         valor:5},
+    {elemento_ci:'Internet',              ca:'Ingenieria',    inductor:'# Pcs',         valor:6},
+    {elemento_ci:'Internet',              ca:'Administración',inductor:'# Pcs',         valor:20},
+    {elemento_ci:'Internet',              ca:'Ventas',        inductor:'# Pcs',         valor:26},
+    {elemento_ci:'Teléfono',              ca:'Producción',    inductor:'# Anexos',      valor:5},
+    {elemento_ci:'Teléfono',              ca:'Logistica',     inductor:'# Anexos',      valor:4},
+    {elemento_ci:'Teléfono',              ca:'Almacén',       inductor:'# Anexos',      valor:4},
+    {elemento_ci:'Teléfono',              ca:'Calidad',       inductor:'# Anexos',      valor:2},
+    {elemento_ci:'Teléfono',              ca:'Planeamiento',  inductor:'# Anexos',      valor:3},
+    {elemento_ci:'Teléfono',              ca:'Ingenieria',    inductor:'# Anexos',      valor:2},
+    {elemento_ci:'Teléfono',              ca:'Administración',inductor:'# Anexos',      valor:13},
+    {elemento_ci:'Teléfono',              ca:'Ventas',        inductor:'# Anexos',      valor:18},
+    {elemento_ci:'Depreciación equipos',  ca:'Producción',    inductor:'Valor activo',  valor:2304600},
+    {elemento_ci:'Depreciación equipos',  ca:'Logistica',     inductor:'Valor activo',  valor:124100},
+    {elemento_ci:'Depreciación equipos',  ca:'Almacén',       inductor:'Valor activo',  valor:234189},
+    {elemento_ci:'Depreciación equipos',  ca:'Calidad',       inductor:'Valor activo',  valor:89420},
+    {elemento_ci:'Depreciación equipos',  ca:'Ingenieria',    inductor:'Valor activo',  valor:67340},
+    {elemento_ci:'Depreciación equipos',  ca:'Administración',inductor:'Valor activo',  valor:245820},
+    {elemento_ci:'Depreciación equipos',  ca:'Ventas',        inductor:'Valor activo',  valor:310657},
+    {elemento_ci:'Seguros planta',        ca:'Producción',    inductor:'Area M2',       valor:654.8},
+    {elemento_ci:'Seguros planta',        ca:'Logistica',     inductor:'Area M2',       valor:25.4},
+    {elemento_ci:'Seguros planta',        ca:'Almacén',       inductor:'Area M2',       valor:184.6},
+    {elemento_ci:'Seguros planta',        ca:'Calidad',       inductor:'Area M2',       valor:20.7},
+    {elemento_ci:'Seguros planta',        ca:'Planeamiento',  inductor:'Area M2',       valor:18.4},
+    {elemento_ci:'Seguros planta',        ca:'Ingenieria',    inductor:'Area M2',       valor:26.3},
+  ];
+  // P4b inductores — valores EXACTOS del Excel P4b1 CA1, CA2, CA3
+  // Incluye TODAS las actividades del CA (cadena y no cadena) para denominador correcto
+  S.p4b_ind=[
+    // ── CA1 PRODUCCIÓN ──
+    {ca:'Producción',elemento_ci:'Personal indirecto',     inductor:'# personas indir', actividad:'Realizar mantenimiento',             valor:4},
+    {ca:'Producción',elemento_ci:'Personal indirecto',     inductor:'# personas indir', actividad:'Controlar calidad',                  valor:2},
+    {ca:'Producción',elemento_ci:'Personal indirecto',     inductor:'# personas indir', actividad:'Supervisar Seguridad',               valor:5},
+    {ca:'Producción',elemento_ci:'Personal indirecto',     inductor:'# personas indir', actividad:'Estimar Productividad',              valor:1},
+    {ca:'Producción',elemento_ci:'Material indir. cinta',  inductor:'Directo',           actividad:'Elaborar requerimiento',             valor:1},
+    {ca:'Producción',elemento_ci:'Material indir. otros',  inductor:'% Asignación',      actividad:'Realizar mantenimiento',             valor:0.49},
+    {ca:'Producción',elemento_ci:'Material indir. otros',  inductor:'% Asignación',      actividad:'Controlar calidad',                  valor:0.51},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Elaborar requerimiento',             valor:2},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Revisar pedido',                    valor:1},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Enviar pedido a logística',          valor:1},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Recibir pedido',                    valor:1},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Realizar mantenimiento',             valor:3},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Controlar calidad',                  valor:2},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Supervisar Seguridad',               valor:1},
+    {ca:'Producción',elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',  actividad:'Estimar Productividad',              valor:1},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Elaborar requerimiento',             valor:0.05},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Revisar pedido',                    valor:0.10},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Enviar pedido a logística',          valor:0.02},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Recibir pedido',                    valor:0.03},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Realizar mantenimiento',             valor:0.15},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Controlar calidad',                  valor:0.30},
+    {ca:'Producción',elemento_ci:'Depreciación PC',        inductor:'% Dedicación',       actividad:'Estimar Productividad',              valor:0.35},
+    {ca:'Producción',elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',       actividad:'Elaborar requerimiento',             valor:0.10},
+    {ca:'Producción',elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',       actividad:'Enviar pedido a logística',          valor:0.25},
+    {ca:'Producción',elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',       actividad:'Controlar calidad',                  valor:0.40},
+    {ca:'Producción',elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',       actividad:'Estimar Productividad',              valor:0.25},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Elaborar requerimiento',             valor:2},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Revisar pedido',                    valor:1},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Enviar pedido a logística',          valor:1},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Recibir pedido',                    valor:1},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Controlar calidad',                  valor:1},
+    {ca:'Producción',elemento_ci:'Internet',               inductor:'# PCs x actividad',  actividad:'Estimar Productividad',              valor:2},
+    {ca:'Producción',elemento_ci:'Teléfono',               inductor:'% Asignación',        actividad:'Enviar pedido a logística',          valor:0.20},
+    {ca:'Producción',elemento_ci:'Teléfono',               inductor:'% Asignación',        actividad:'Recibir pedido',                    valor:0.10},
+    {ca:'Producción',elemento_ci:'Teléfono',               inductor:'% Asignación',        actividad:'Controlar calidad',                  valor:0.50},
+    {ca:'Producción',elemento_ci:'Teléfono',               inductor:'% Asignación',        actividad:'Supervisar Seguridad',               valor:0.05},
+    {ca:'Producción',elemento_ci:'Teléfono',               inductor:'% Asignación',        actividad:'Estimar Productividad',              valor:0.15},
+    {ca:'Producción',elemento_ci:'Depreciación equipos',   inductor:'# equipos',           actividad:'Realizar mantenimiento',             valor:6},
+    {ca:'Producción',elemento_ci:'Depreciación equipos',   inductor:'# equipos',           actividad:'Controlar calidad',                  valor:8},
+    {ca:'Producción',elemento_ci:'Seguros planta',         inductor:'% Asignación',        actividad:'Realizar mantenimiento',             valor:0.20},
+    {ca:'Producción',elemento_ci:'Seguros planta',         inductor:'% Asignación',        actividad:'Controlar calidad',                  valor:0.50},
+    {ca:'Producción',elemento_ci:'Seguros planta',         inductor:'% Asignación',        actividad:'Supervisar Seguridad',               valor:0.30},
+    // ── CA2 LOGÍSTICA ──
+    {ca:'Logistica', elemento_ci:'Personal indirecto',     inductor:'Directo',             actividad:'Realizar informes de rendimiento',   valor:1},
+    {ca:'Logistica', elemento_ci:'Material indir. cinta',  inductor:'Directo',             actividad:'Verificar stock',                    valor:1},
+    {ca:'Logistica', elemento_ci:'Material indir. otros',  inductor:'Directo',             actividad:'Realizar informes de rendimiento',   valor:1},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Verificar stock',                    valor:1},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Determinar lote compra',             valor:1},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Cotizar proveedores',                valor:2},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Emitir orden compra',                valor:2},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Aprobar pedido',                    valor:3},
+    {ca:'Logistica', elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',    actividad:'Realizar informes de rendimiento',   valor:4},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Verificar stock',                    valor:0.20},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Determinar lote compra',             valor:0.10},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Cotizar proveedores',                valor:0.15},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Emitir orden compra',                valor:0.06},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Aprobar pedido',                    valor:0.14},
+    {ca:'Logistica', elemento_ci:'Depreciación PC',        inductor:'% Dedicación',         actividad:'Realizar informes de rendimiento',   valor:0.35},
+    {ca:'Logistica', elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',         actividad:'Determinar lote compra',             valor:0.25},
+    {ca:'Logistica', elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',         actividad:'Cotizar proveedores',                valor:0.05},
+    {ca:'Logistica', elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',         actividad:'Emitir orden compra',                valor:0.08},
+    {ca:'Logistica', elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',         actividad:'Realizar informes de rendimiento',   valor:0.62},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Verificar stock',                    valor:1},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Determinar lote compra',             valor:2},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Cotizar proveedores',                valor:2},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Emitir orden compra',                valor:2},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Aprobar pedido',                    valor:1},
+    {ca:'Logistica', elemento_ci:'Internet',               inductor:'# PC x actividad',     actividad:'Realizar informes de rendimiento',   valor:8},
+    {ca:'Logistica', elemento_ci:'Teléfono',               inductor:'% Asignación',          actividad:'Determinar lote compra',             valor:0.50},
+    {ca:'Logistica', elemento_ci:'Teléfono',               inductor:'% Asignación',          actividad:'Cotizar proveedores',                valor:0.40},
+    {ca:'Logistica', elemento_ci:'Teléfono',               inductor:'% Asignación',          actividad:'Emitir orden compra',                valor:0.02},
+    {ca:'Logistica', elemento_ci:'Teléfono',               inductor:'% Asignación',          actividad:'Aprobar pedido',                    valor:0.01},
+    {ca:'Logistica', elemento_ci:'Teléfono',               inductor:'% Asignación',          actividad:'Realizar informes de rendimiento',   valor:0.07},
+    {ca:'Logistica', elemento_ci:'Depreciación equipos',   inductor:'Directo',               actividad:'Realizar informes de rendimiento',   valor:1},
+    {ca:'Logistica', elemento_ci:'Seguros planta',         inductor:'Directo',               actividad:'Realizar informes de rendimiento',   valor:1},
+    // ── CA3 ALMACÉN ──
+    {ca:'Almacén',   elemento_ci:'Personal indirecto',     inductor:'Directo',               actividad:'Emitir reportes de gestión',         valor:1},
+    {ca:'Almacén',   elemento_ci:'Material indir. cinta',  inductor:'% Asignación',          actividad:'Preparar pedido',                    valor:0.80},
+    {ca:'Almacén',   elemento_ci:'Material indir. cinta',  inductor:'% Asignación',          actividad:'Entregar pedido área solicitante',   valor:0.20},
+    {ca:'Almacén',   elemento_ci:'Material indir. otros',  inductor:'Directo',               actividad:'Emitir reportes de gestión',         valor:1},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Codificar y registrar ingreso',      valor:2},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Enviar orden salida a jefe log.',    valor:1},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Registrar orden de salida',          valor:1},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Preparar pedido',                    valor:1},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Entregar pedido área solicitante',   valor:1},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Archivar pedido y orden de sal.',    valor:2},
+    {ca:'Almacén',   elemento_ci:'Energía Eléctrica',      inductor:'# equipo cons EE',      actividad:'Emitir reportes de gestión',         valor:9},
+    {ca:'Almacén',   elemento_ci:'Depreciación PC',        inductor:'% Dedicación',           actividad:'Codificar y registrar ingreso',      valor:0.20},
+    {ca:'Almacén',   elemento_ci:'Depreciación PC',        inductor:'% Dedicación',           actividad:'Enviar orden salida a jefe log.',    valor:0.10},
+    {ca:'Almacén',   elemento_ci:'Depreciación PC',        inductor:'% Dedicación',           actividad:'Registrar orden de salida',          valor:0.20},
+    {ca:'Almacén',   elemento_ci:'Depreciación PC',        inductor:'% Dedicación',           actividad:'Archivar pedido y orden de sal.',    valor:0.15},
+    {ca:'Almacén',   elemento_ci:'Depreciación PC',        inductor:'% Dedicación',           actividad:'Emitir reportes de gestión',         valor:0.35},
+    {ca:'Almacén',   elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',           actividad:'Codificar y registrar ingreso',      valor:0.10},
+    {ca:'Almacén',   elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',           actividad:'Enviar orden salida a jefe log.',    valor:0.35},
+    {ca:'Almacén',   elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',           actividad:'Registrar orden de salida',          valor:0.10},
+    {ca:'Almacén',   elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',           actividad:'Archivar pedido y orden de sal.',    valor:0.05},
+    {ca:'Almacén',   elemento_ci:'Depreciación Impresora', inductor:'% Dedicación',           actividad:'Emitir reportes de gestión',         valor:0.40},
+    {ca:'Almacén',   elemento_ci:'Internet',               inductor:'# PC x actividad',       actividad:'Codificar y registrar ingreso',      valor:3},
+    {ca:'Almacén',   elemento_ci:'Internet',               inductor:'# PC x actividad',       actividad:'Enviar orden salida a jefe log.',    valor:2},
+    {ca:'Almacén',   elemento_ci:'Internet',               inductor:'# PC x actividad',       actividad:'Registrar orden de salida',          valor:1},
+    {ca:'Almacén',   elemento_ci:'Internet',               inductor:'# PC x actividad',       actividad:'Archivar pedido y orden de sal.',    valor:2},
+    {ca:'Almacén',   elemento_ci:'Internet',               inductor:'# PC x actividad',       actividad:'Emitir reportes de gestión',         valor:8},
+    {ca:'Almacén',   elemento_ci:'Teléfono',               inductor:'% Asignación',            actividad:'Enviar orden salida a jefe log.',    valor:0.30},
+    {ca:'Almacén',   elemento_ci:'Teléfono',               inductor:'% Asignación',            actividad:'Archivar pedido y orden de sal.',    valor:0.10},
+    {ca:'Almacén',   elemento_ci:'Teléfono',               inductor:'% Asignación',            actividad:'Emitir reportes de gestión',         valor:0.60},
+    {ca:'Almacén',   elemento_ci:'Depreciación equipos',   inductor:'Directo',                 actividad:'Emitir reportes de gestión',         valor:1},
+    {ca:'Almacén',   elemento_ci:'Seguros planta',         inductor:'Directo',                 actividad:'Emitir reportes de gestión',         valor:1},
+  ];
+  S.p4c_oc=[
+    {codigo_oc:'OC 01',descripcion:'Pedido de Compra',       magnitud:'# Pedidos de Compra',       cantidad:80},
+    {codigo_oc:'OC 02',descripcion:'Despacho de materiales', magnitud:'# Despacho de materiales',  cantidad:90},
+    {codigo_oc:'OC 03',descripcion:'Manipulación materiales',magnitud:'# materiales manipulados',  cantidad:200},
+    {codigo_oc:'OC 04',descripcion:'Picking',                magnitud:'# items',                   cantidad:180},
+    {codigo_oc:'OC 05',descripcion:'Gestión de Stock',        magnitud:'# artículos en movimiento', cantidad:350},
+    {codigo_oc:'OC 06',descripcion:'Cumplimiento Pedido',     magnitud:'# Días de plazo',           cantidad:16},
+    {codigo_oc:'OC 07',descripcion:'Eficiencia Logística',    magnitud:'# Días prom. atraso',       cantidad:5},
+  ];
+  const ocKeys=S.p4c_oc.map(o=>o.codigo_oc.replace(' ','_'));
+  S.p4c_ind=[
+    {actividad:'Elaborar requerimiento',          inductor:'Directo',        oc_vals:{OC_01:0,OC_02:0,OC_03:0,OC_04:0,OC_05:1,OC_06:0,OC_07:0}},
+    {actividad:'Revisar pedido',                  inductor:'Directo',        oc_vals:{OC_01:0,OC_02:0,OC_03:1,OC_04:0,OC_05:0,OC_06:0,OC_07:0}},
+    {actividad:'Enviar pedido a logística',        inductor:'# pedidos',      oc_vals:{OC_01:0,OC_02:80,OC_03:0,OC_04:0,OC_05:0,OC_06:50,OC_07:0}},
+    {actividad:'Verificar stock',                 inductor:'% Dedicación',   oc_vals:{OC_01:0,OC_02:0,OC_03:0,OC_04:0,OC_05:40,OC_06:25,OC_07:35}},
+    {actividad:'Determinar lote compra',           inductor:'Flat',           oc_vals:{OC_01:1,OC_02:0,OC_03:0,OC_04:0,OC_05:1,OC_06:1,OC_07:1}},
+    {actividad:'Cotizar proveedores',              inductor:'# Cotizaciones', oc_vals:{OC_01:3,OC_02:0,OC_03:0,OC_04:0,OC_05:0,OC_06:2,OC_07:4}},
+    {actividad:'Emitir orden compra',              inductor:'# OC',           oc_vals:{OC_01:2,OC_02:0,OC_03:0,OC_04:0,OC_05:0,OC_06:1,OC_07:3}},
+    {actividad:'Codificar y registrar ingreso',   inductor:'# Items',        oc_vals:{OC_01:0,OC_02:0,OC_03:2,OC_04:0,OC_05:3,OC_06:0,OC_07:4}},
+    {actividad:'Enviar orden salida a jefe log.', inductor:'# vales salida', oc_vals:{OC_01:0,OC_02:0,OC_03:4,OC_04:0,OC_05:0,OC_06:0,OC_07:3}},
+    {actividad:'Aprobar pedido',                  inductor:'# pedidos',      oc_vals:{OC_01:0,OC_02:0,OC_03:0,OC_04:0,OC_05:0,OC_06:5,OC_07:4}},
+    {actividad:'Registrar orden de salida',        inductor:'# vales salida', oc_vals:{OC_01:0,OC_02:3,OC_03:2,OC_04:0,OC_05:0,OC_06:0,OC_07:2}},
+    {actividad:'Preparar pedido',                 inductor:'# pedidos',      oc_vals:{OC_01:0,OC_02:6,OC_03:5,OC_04:8,OC_05:7,OC_06:0,OC_07:5}},
+    {actividad:'Entregar pedido área solicitante',inductor:'# pedidos',      oc_vals:{OC_01:0,OC_02:2,OC_03:2,OC_04:0,OC_05:3,OC_06:0,OC_07:2}},
+    {actividad:'Recibir pedido',                  inductor:'# pedidos',      oc_vals:{OC_01:0,OC_02:12,OC_03:0,OC_04:0,OC_05:0,OC_06:0,OC_07:0}},
+    {actividad:'Archivar pedido y orden de sal.', inductor:'# vales salida', oc_vals:{OC_01:0,OC_02:0,OC_03:2,OC_04:0,OC_05:1,OC_06:0,OC_07:1}},
+  ];
+  S.loaded=true; S.calculated=false;
+  status(`✅ Demo cargado — ${S.actividades.length} actividades | ${cadenaActs().length} en cadena | ${cadenaCAs().length} CAs`,'ok');
+  go('dash');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CALCULATE — motor ABC completo
+// ═══════════════════════════════════════════════════════════════
+function runCalc(){
+  if(!S.loaded){status('⚠ Cargue datos primero.','warn');return;}
+  const acts=cadenaActs();
+  const cas=cadenaCAs();
+
+  // ── P1 CMD ──
+  S.r_cmd=acts.map(a=>{
+    const row={actividad:a.actividad,ca:a.ca,clasif:a.clasificacion,
+      hrs:S.cons_personal.filter(c=>c.actividad===a.actividad).reduce((s,c)=>s+c.horas,0),
+      mats:{},total:0};
+    S.materiales.forEach(m=>{
+      const c=S.cons_materiales.find(x=>x.actividad===a.actividad&&x.material===m.nombre);
+      const cant=c?c.cantidad:0;
+      const costo=cant*m.costo_u;
+      row.mats[m.nombre]={cant,costo};
+      row.total+=costo;
+    });
+    return row;
+  });
+
+  // ── P3 CPD ──
+  S.r_cpd=acts.map(a=>{
+    const row={actividad:a.actividad,ca:a.ca,clasif:a.clasificacion,
+      hrs:S.cons_personal.filter(c=>c.actividad===a.actividad).reduce((s,c)=>s+c.horas,0),
+      pers:{},total:0};
+    S.personal.forEach(p=>{
+      const c=S.cons_personal.find(x=>x.actividad===a.actividad&&x.persona===p.nombre);
+      const hrs=c?c.horas:0;
+      const costo=hrs*p.tasa;
+      row.pers[p.nombre]={hrs,costo};
+      row.total+=costo;
+    });
+    return row;
+  });
+
+  // ── P4a2 — CI → CA (reparto proporcional) ──
+  // Agrupar inductores por elemento_ci
+  const elemCIs=[...new Set(S.costos_ind.map(e=>e.nombre_ci))];
+  const allCAs=[...new Set(S.centros.map(c=>c.nombre_ca))];
+  S.r_p4a=[];
+  S.r_p4a2=[];
+  elemCIs.forEach(eci=>{
+    const costoCI=S.costos_ind.find(e=>e.nombre_ci===eci)?.costo||0;
+    const filas=S.p4a_ind.filter(r=>r.elemento_ci===eci);
+    if(!filas.length)return;
+    const inductor=filas[0].inductor;
+    const por_ca={};
+    allCAs.forEach(ca=>{const f=filas.find(r=>r.ca===ca);por_ca[ca]=f?f.valor:0;});
+    const totalInd=Object.values(por_ca).reduce((s,v)=>s+v,0);
+    const por_ca2={};
+    allCAs.forEach(ca=>{por_ca2[ca]=totalInd>0?costoCI*(por_ca[ca]/totalInd):0;});
+    S.r_p4a.push({elem_ci:eci,costo:costoCI,inductor,por_ca,total:totalInd});
+    S.r_p4a2.push({elem_ci:eci,costo:costoCI,inductor,por_ca:por_ca2,total:costoCI});
+  });
+
+  // ── P4b2 — CI de CA → Actividades ──
+  // TODAS las actividades del CA (cadena + no cadena) para calcular el denominador correcto
+  S.r_p4b={};  // config (inductores)
+  S.r_p4b2={}; // calculado — solo actividades de la cadena
+  cas.forEach(ca=>{
+    // Actividades de cadena de este CA
+    const actsCA=acts.filter(a=>a.ca===ca).map(a=>a.actividad);
+    // TODAS las actividades del CA (incluyendo las que no participan en cadena)
+    const allActsCA=S.actividades.filter(a=>a.ca===ca).map(a=>a.actividad);
+    S.r_p4b[ca]={};
+    S.r_p4b2[ca]={};
+    actsCA.forEach(act=>S.r_p4b2[ca][act]=0);
+
+    // Usar TODOS los elementos CI del maestro (no solo los que tienen inductor)
+    S.costos_ind.forEach(ciRow=>{
+      const eci=ciRow.nombre_ci;
+      // Costo CI asignado a este CA en P4a2
+      const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+      const costoEnCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+
+      const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+      const inductor=filas.length?filas[0].inductor:'';
+
+      // Inductores sobre TODAS las actividades del CA (denominador correcto)
+      const por_act_all={};
+      allActsCA.forEach(act=>{
+        const fi=filas.find(r=>r.actividad===act);
+        por_act_all[act]=fi?fi.valor:0;
+      });
+      const totalInd=Object.values(por_act_all).reduce((s,v)=>s+v,0);
+
+      // Guardar solo actividades de cadena en r_p4b
+      const por_act_cadena={};
+      actsCA.forEach(act=>por_act_cadena[act]=por_act_all[act]||0);
+      S.r_p4b[ca][eci]={inductor,por_act:por_act_cadena,costoEnCA};
+
+      // Distribuir proporcional — sobre TODAS las actividades del CA
+      actsCA.forEach(act=>{
+        const v=por_act_all[act]||0;
+        const asig=totalInd>0?costoEnCA*(v/totalInd):0;
+        S.r_p4b2[ca][act]=(S.r_p4b2[ca][act]||0)+asig;
+      });
+    });
+  });
+
+  // ── Resumen ──
+  const grandTotal_temp=acts.map((a,i)=>{
+    const cmd=S.r_cmd[i].total;
+    const cpd=S.r_cpd[i].total;
+    const ci=S.r_p4b2[a.ca]?S.r_p4b2[a.ca][a.actividad]||0:0;
+    return cmd+cpd+ci;
+  }).reduce((s,v)=>s+v,0);
+
+  S.r_resumen=acts.map((a,i)=>{
+    const cmd=S.r_cmd[i].total;
+    const cpd=S.r_cpd[i].total;
+    const ci=S.r_p4b2[a.ca]?S.r_p4b2[a.ca][a.actividad]||0:0;
+    const total=cmd+cpd+ci;
+    return{actividad:a.actividad,ca:a.ca,clasif:a.clasificacion,
+      hrs:S.r_cmd[i].hrs,cmd,cpd,ci,total,pct:grandTotal_temp>0?total/grandTotal_temp*100:0};
+  });
+
+  // ── P4c — Actividades → OC ──
+  const ocKeys=S.p4c_oc.map(o=>o.codigo_oc.replace(/\s+/g,'_'));
+  S.r_p4c=S.p4c_ind.map(ind=>{
+    const res=S.r_resumen.find(r=>r.actividad===ind.actividad);
+    const costo=res?res.total:0;
+    const totalInd=ocKeys.reduce((s,k)=>s+(ind.oc_vals[k]||0),0);
+    const por_oc={};
+    ocKeys.forEach(k=>{
+      por_oc[k]=totalInd>0?costo*((ind.oc_vals[k]||0)/totalInd):0;
+    });
+    const ca=S.actividades.find(a=>a.actividad===ind.actividad)?.ca||'';
+    return{actividad:ind.actividad,ca,costo,inductor:ind.inductor,por_oc,
+      total:Object.values(por_oc).reduce((s,v)=>s+v,0)};
+  });
+  S.r_oc_totales={};
+  ocKeys.forEach(k=>{
+    S.r_oc_totales[k]=S.r_p4c.reduce((s,r)=>s+(r.por_oc[k]||0),0);
+  });
+
+  S.calculated=true;
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+  status(`✅ Calculado — Costo total cadena: S/ ${f(grand)} | AV:${S.r_resumen.filter(r=>r.clasif==='AV').length} NAVN:${S.r_resumen.filter(r=>r.clasif==='NAVN').length} NAVI:${S.r_resumen.filter(r=>r.clasif==='NAVI').length}`,'ok');
+  go('res');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+const VIEWS={dash,maestros,asme,asme2,p1,p3,p4a,p4b,res,p4c,anal};
+function go(v){
+  document.querySelectorAll('.nav').forEach(b=>b.classList.remove('on'));
+  const nb=document.getElementById('n-'+v);if(nb)nb.classList.add('on');
+  document.getElementById('content').innerHTML='';
+  if(VIEWS[v])VIEWS[v]();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GUARDS
+// ═══════════════════════════════════════════════════════════════
+function noData(){document.getElementById('content').innerHTML=
+  `<div class="alert a-warn">⚠ Cargue un Excel o use "Demo" primero.</div>`;}
+function needCalc(){document.getElementById('content').innerHTML=
+  `<div class="alert a-warn">⚠ Presione <strong>▶ Calcular</strong> para procesar el modelo.</div>`;}
+
+// ═══════════════════════════════════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════════════════════════════════
+function dash(){
+  const c=document.getElementById('content');
+  if(!S.loaded){
+    c.innerHTML=`<div class="ptitle">🏠 Dashboard</div>
+    <div class="dz" id="dz" onclick="document.getElementById('fi').click()"
+      ondragover="event.preventDefault();this.classList.add('over')"
+      ondragleave="this.classList.remove('over')"
+      ondrop="onDrop(event)">
+      <div style="font-size:40px">📊</div>
+      <h3>Arrastre su plantilla Excel aquí</h3>
+      <p>O haga click para seleccionar — .xlsx / .xlsm</p>
+      <p style="margin-top:8px;font-size:10px;opacity:.5">Use ⬇ Plantilla para descargar la plantilla con ejemplos</p>
+    </div>
+    <div class="alert a-info">El aplicativo genera automáticamente: Diagrama ASME · P1 CMD · P3 CPD · P4a CI→CA · P4b CI→Actividades · Resumen de Costos · P4c Costos Unitarios · Análisis de Valor Agregado</div>`;
+    return;
+  }
+  const totalCI=S.costos_ind.reduce((s,e)=>s+e.costo,0);
+  const grand=S.calculated?S.r_resumen.reduce((s,r)=>s+r.total,0):null;
+  c.innerHTML=`<div class="ptitle">🏠 Dashboard <small>Estado del modelo</small></div>
+  ${!S.calculated?`<div class="alert a-warn">⚠ Datos cargados. Presione <strong>▶ Calcular</strong> para procesar.</div>`:''}
+  <div class="cards">
+    <div class="card"><div class="clbl">PERSONAL</div><div class="cval">${S.personal.length}</div></div>
+    <div class="card"><div class="clbl">MATERIALES</div><div class="cval">${S.materiales.length}</div></div>
+    <div class="card"><div class="clbl">CENTROS ACTIV.</div><div class="cval">${S.centros.length}</div></div>
+    <div class="card"><div class="clbl">ELEMENTOS CI</div><div class="cval">${S.costos_ind.length}</div></div>
+    <div class="card"><div class="clbl">TOTAL ACTIV.</div><div class="cval">${S.actividades.length}</div></div>
+    <div class="card"><div class="clbl">ACTIV. CADENA</div><div class="cval green">${cadenaActs().length}</div></div>
+    <div class="card"><div class="clbl">CAs CADENA</div><div class="cval">${cadenaCAs().length}</div></div>
+    <div class="card"><div class="clbl">OBJETOS COSTO</div><div class="cval">${S.p4c_oc.length}</div></div>
+    <div class="card"><div class="clbl">CI TOTAL S/</div><div class="cval sm">${f(totalCI,0)}</div></div>
+    ${grand!=null?`<div class="card"><div class="clbl">COSTO CADENA S/</div><div class="cval sm green">${f(grand,0)}</div></div>`:''}
+  </div>
+  ${S.calculated?`<div class="cards">
+    <div class="card"><div class="clbl">⬤ VALOR AGREGADO</div><div class="cval green">${S.r_resumen.filter(r=>r.clasif==='AV').length}</div></div>
+    <div class="card"><div class="clbl">□ NAVN</div><div class="cval yellow">${S.r_resumen.filter(r=>r.clasif==='NAVN').length}</div></div>
+    <div class="card"><div class="clbl">▷ NAVI</div><div class="cval red">${S.r_resumen.filter(r=>r.clasif==='NAVI').length}</div></div>
+    <div class="card"><div class="clbl">CMD S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.cmd,0))}</div></div>
+    <div class="card"><div class="clbl">CPD S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.cpd,0))}</div></div>
+    <div class="card"><div class="clbl">CI CADENA S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.ci,0))}</div></div>
+  </div>`:''}`;
+}
+function onDrop(e){
+  e.preventDefault();document.getElementById('dz')?.classList.remove('over');
+  const file=e.dataTransfer.files[0];
+  if(file&&(file.name.endsWith('.xlsx')||file.name.endsWith('.xlsm'))){
+    const rd=new FileReader();
+    rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});parseWorkbook(wb,file.name);}catch(e){status('❌ '+e.message,'err');}};
+    rd.readAsArrayBuffer(file);
+  }else status('⚠ Formato no soportado.','warn');
+}
+
+function maestros(){
+  if(!S.loaded){noData();return;}
+  const c=document.getElementById('content');
+  const totCI=S.costos_ind.reduce((s,e)=>s+e.costo,0);
+  c.innerHTML=`<div class="ptitle">📋 Maestros <small>Datos base del modelo</small></div>
+  <div class="mgrid">
+    <div class="mcard"><div class="mhead">PERSONAL DIRECTO — ${S.personal.length} registros</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Nombre</th><th>Costo Mes S/</th><th>Horas Efect.</th><th>Tasa S/Hr</th></tr></thead>
+      <tbody>
+        ${S.personal.map(p=>`<tr><td class="L">${p.nombre}</td><td>${f(p.costo_mes)}</td><td>${f(p.horas_ef,0)}</td><td style="color:var(--accent)">${f(p.tasa,4)}</td></tr>`).join('')}
+        <tr class="trow"><td class="L">TOTAL</td><td>${f(S.personal.reduce((s,p)=>s+p.costo_mes,0))}</td><td>—</td><td>—</td></tr>
+      </tbody></table></div></div>
+
+    <div class="mcard"><div class="mhead">MATERIALES DIRECTOS — ${S.materiales.length} registros</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Nombre</th><th>Unid F/</th><th>Costo F/ S/</th><th>Cant. F/</th><th>Equivalencia</th><th>Unid Cons.</th><th>Costo Unit. S/</th></tr></thead>
+      <tbody>
+        ${S.materiales.map(m=>`<tr><td class="L">${m.nombre}</td><td>${m.unid_f}</td><td>${f(m.costo_f)}</td><td>${f(m.cant_f,0)}</td><td class="L" style="white-space:normal;font-family:var(--sans)">${m.equiv}</td><td>${m.unid_c}</td><td style="color:var(--accent)">${f(m.costo_u,6)}</td></tr>`).join('')}
+      </tbody></table></div></div>
+
+    <div class="mcard"><div class="mhead">CENTROS DE ACTIVIDAD — ${S.centros.length} registros</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Centro de Actividad</th><th>Pers. Indirectas</th><th>En Cadena</th></tr></thead>
+      <tbody>
+        ${S.centros.map(c=>`<tr><td class="L">${c.nombre_ca}</td><td>${c.personas_ind}</td>
+          <td class="C">${cadenaCAs().includes(c.nombre_ca)?'<span style="color:var(--green)">✓ Sí</span>':'<span style="color:var(--dim)">—</span>'}</td></tr>`).join('')}
+      </tbody></table></div></div>
+
+    <div class="mcard"><div class="mhead">ELEMENTOS COSTO INDIRECTO — ${S.costos_ind.length} registros</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Elemento CI</th><th>Costo S/</th><th>%</th></tr></thead>
+      <tbody>
+        ${S.costos_ind.map(e=>`<tr><td class="L">${e.nombre_ci}</td><td>${f(e.costo)}</td><td style="color:var(--dim)">${pct(totCI>0?e.costo/totCI*100:0)}</td></tr>`).join('')}
+        <tr class="trow"><td class="L">TOTAL</td><td>${f(totCI)}</td><td>100.00%</td></tr>
+      </tbody></table></div></div>
+  </div>
+
+  <div class="mgrid">
+    <div class="mcard"><div class="mhead">MAESTRO DE ACTIVIDADES — ${S.actividades.length} total / ${cadenaActs().length} en cadena</div>
+    <div class="twrap"><table>
+      <thead><tr><th>CA</th><th>Actividad</th><th>Clasificación</th><th>En Cadena</th></tr></thead>
+      <tbody>
+        ${S.actividades.map(a=>`<tr>
+          <td style="color:var(--accent);font-family:var(--mono);font-size:10px">${a.ca}</td>
+          <td class="L">${a.actividad}</td>
+          <td class="C">${bdg(a.clasificacion)}</td>
+          <td class="C">${a.participa_cadena==='S'?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--dim)">—</span>'}</td>
+        </tr>`).join('')}
+      </tbody></table></div></div>
+
+    <div class="mcard"><div class="mhead">RECURSOS INDIRECTOS — ${S.recursos_ind.length} registros</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Nombre Recurso</th><th>Vinculado a CI</th></tr></thead>
+      <tbody>
+        ${S.recursos_ind.map(r=>{
+          const ok=S.costos_ind.some(ci=>ci.nombre_ci===r.nombre_recurso);
+          return `<tr><td class="L">${r.nombre_recurso}</td>
+            <td class="C">${ok?'<span style="color:var(--green)">✓ Sí</span>':'<span style="color:var(--red)">✗ No encontrado</span>'}</td></tr>`;
+        }).join('')}
+      </tbody></table></div></div>
+  </div>`;
+}
+
+function asme(){
+  if(!S.loaded){noData();return;}
+  const acts=cadenaActs();
+  const symMap={AV:'⬤',NAVN:'□',NAVI:'▷'};
+  const symColor={AV:'color:var(--green)',NAVN:'color:var(--yellow)',NAVI:'color:var(--red)'};
+  const totalHrs=S.cons_personal.reduce((s,c)=>{
+    if(acts.some(a=>a.actividad===c.actividad))return s+c.horas;return s;},0);
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="ptitle">🗺 Diagrama ASME para Costeo <small>Generado desde Maestros + Consumos</small></div>
+  <div class="alert a-info" style="margin-bottom:12px">
+    Simbología ASME: <strong style="color:var(--green)">⬤ Operación (AV)</strong> &nbsp;|&nbsp;
+    <strong style="color:var(--yellow)">□ Transporte/Control (NAVN)</strong> &nbsp;|&nbsp;
+    <strong style="color:var(--red)">▷ Inspección (NAVI)</strong>
+  </div>
+  <div class="twrap"><table>
+    <thead>
+      <tr>
+        <th rowspan="3">No</th><th rowspan="3">Símbolo</th>
+        <th rowspan="3" style="min-width:160px">Actividad</th>
+        <th rowspan="3">Centro Activ.</th>
+        <th rowspan="3">Tiempo Efect.<br>Hrs</th>
+        <th colspan="${S.personal.length}">Personal Directo — Horas Efectivas</th>
+        <th colspan="${S.materiales.length}">Material Directo — Cantidad</th>
+        <th colspan="${S.recursos_ind.length}">Recursos Indirectos</th>
+        <th rowspan="3">Clasif.</th>
+      </tr>
+      <tr class="sub">
+        ${S.personal.map(p=>`<th>${p.nombre}</th>`).join('')}
+        ${S.materiales.map(m=>`<th>${m.nombre}</th>`).join('')}
+        ${S.recursos_ind.map(r=>`<th>${r.nombre_recurso}</th>`).join('')}
+      </tr>
+      <tr class="sub2">
+        ${S.personal.map(_=>`<th>HE</th>`).join('')}
+        ${S.materiales.map(m=>`<th>${m.unid_c}</th>`).join('')}
+        ${S.recursos_ind.map(_=>`<th>✓</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${acts.map((a,i)=>{
+        const hrs=S.cons_personal.filter(c=>c.actividad===a.actividad).reduce((s,c)=>s+c.horas,0);
+        return `<tr>
+          <td class="C">${i+1}</td>
+          <td class="C" style="${symColor[a.clasificacion]||''};font-size:14px">${symMap[a.clasificacion]||'◆'}</td>
+          <td class="L">${a.actividad}</td>
+          <td class="C" style="color:var(--accent);font-size:10px">${a.ca}</td>
+          <td>${f(hrs,1)}</td>
+          ${S.personal.map(p=>{
+            const cp=S.cons_personal.find(c=>c.actividad===a.actividad&&c.persona===p.nombre);
+            return `<td>${cp?f(cp.horas,1):''}</td>`;
+          }).join('')}
+          ${S.materiales.map(m=>{
+            const cm=S.cons_materiales.find(c=>c.actividad===a.actividad&&c.material===m.nombre);
+            return `<td>${cm?f(cm.cantidad,0):''}</td>`;
+          }).join('')}
+          ${S.recursos_ind.map(r=>{
+            const ci=S.cons_indirectos.find(c=>c.actividad===a.actividad&&c.recurso===r.nombre_recurso);
+            return `<td class="C">${ci?'<span style="color:var(--accent)">✓</span>':''}</td>`;
+          }).join('')}
+          <td class="C">${bdg(a.clasificacion)}</td>
+        </tr>`;
+      }).join('')}
+      <tr class="trow">
+        <td></td><td></td><td class="L">TOTAL</td><td></td>
+        <td>${f(totalHrs,1)}</td>
+        ${S.personal.map(p=>{const s=S.cons_personal.filter(c=>acts.some(a=>a.actividad===c.actividad)&&c.persona===p.nombre).reduce((acc,c)=>acc+c.horas,0);return `<td>${s?f(s,1):''}</td>`;}).join('')}
+        ${S.materiales.map(m=>{const s=S.cons_materiales.filter(c=>acts.some(a=>a.actividad===c.actividad)&&c.material===m.nombre).reduce((acc,c)=>acc+c.cantidad,0);return `<td>${s?f(s,0):''}</td>`;}).join('')}
+        ${S.recursos_ind.map(_=>`<td></td>`).join('')}
+        <td></td>
+      </tr>
+    </tbody>
+  </table></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:10px;color:var(--dim)">
+    <span>${bdg('AV')} Valor Agregado</span>
+    <span>${bdg('NAVN')} No Valor Agregado Necesario</span>
+    <span>${bdg('NAVI')} No Valor Agregado Innecesario</span>
+  </div>`;
+}
+
+function asme2(){
+  if(!S.calculated){needCalc();return;}
+  const symMap={AV:'⬤',NAVN:'□',NAVI:'▷'};
+  const symColor={AV:'color:var(--green)',NAVN:'color:var(--yellow)',NAVI:'color:var(--red)'};
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">💰 ASME con Costos Calculados <small>CMD + CPD + CI por actividad</small></div>
+  <div class="twrap"><table>
+    <thead>
+      <tr><th>No</th><th>Símbolo</th><th>Actividad</th><th>CA</th><th>Horas</th>
+        <th>CMD S/</th><th>CPD S/</th><th>CI S/</th>
+        <th>TOTAL S/</th><th>% Relev.</th><th>Clasif.</th></tr>
+    </thead>
+    <tbody>
+      ${S.r_resumen.map((r,i)=>`<tr>
+        <td class="C">${i+1}</td>
+        <td class="C" style="${symColor[r.clasif]||''};font-size:14px">${symMap[r.clasif]||'◆'}</td>
+        <td class="L">${r.actividad}</td><td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td>
+        <td>${f(r.hrs,1)}</td>
+        <td>${f(r.cmd,4)}</td><td>${f(r.cpd)}</td><td>${f(r.ci)}</td>
+        <td style="color:var(--accent);font-weight:700">${f(r.total)}</td>
+        <td>${pct(r.pct)}</td>
+        <td class="C">${bdg(r.clasif)}</td>
+      </tr>`).join('')}
+      <tr class="trow">
+        <td></td><td></td><td class="L">TOTAL</td><td></td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.hrs,0),1)}</td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.cmd,0),4)}</td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.cpd,0))}</td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.ci,0))}</td>
+        <td style="color:var(--accent)">${f(grand)}</td>
+        <td>100.00%</td><td></td>
+      </tr>
+    </tbody>
+  </table></div>`;
+}
+
+function p1(){
+  if(!S.calculated){needCalc();return;}
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">📦 P1 — CMD <small>Costo de Material Directo por Actividad</small></div>
+  <div class="alert a-info">Costo = Cantidad × Costo_Unitario &nbsp;|&nbsp; ${S.materiales.map(m=>`${m.nombre}: S/ ${f(m.costo_u,6)}`).join(' | ')}</div>
+  <div class="twrap"><table>
+    <thead>
+      <tr><th rowspan="3">No</th><th rowspan="3">Actividad</th><th rowspan="3">CA</th><th rowspan="3">Hrs</th>
+        <th colspan="${S.materiales.length}">Cantidad Material Directo</th>
+        <th colspan="${S.materiales.length}">Costo Material Directo S/</th>
+        <th rowspan="3">Total CMD S/</th></tr>
+      <tr class="sub">${S.materiales.map(m=>`<th>${m.nombre}</th>`).join('')}${S.materiales.map(m=>`<th>${m.nombre}</th>`).join('')}</tr>
+      <tr class="sub2">${S.materiales.map(m=>`<th>${m.unid_c}</th>`).join('')}${S.materiales.map(_=>`<th>S/</th>`).join('')}</tr>
+    </thead>
+    <tbody>
+      ${S.r_cmd.map((r,i)=>`<tr>
+        <td class="C">${i+1}</td><td class="L">${r.actividad}</td>
+        <td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td><td>${f(r.hrs,1)}</td>
+        ${S.materiales.map(m=>`<td>${r.mats[m.nombre]&&r.mats[m.nombre].cant?f(r.mats[m.nombre].cant,0):''}</td>`).join('')}
+        ${S.materiales.map(m=>`<td>${r.mats[m.nombre]&&r.mats[m.nombre].costo?f(r.mats[m.nombre].costo,4):''}</td>`).join('')}
+        <td style="color:var(--accent)">${f(r.total,4)}</td>
+      </tr>`).join('')}
+      <tr class="trow"><td></td><td class="L">TOTAL</td><td></td>
+        <td>${f(S.r_cmd.reduce((s,r)=>s+r.hrs,0),1)}</td>
+        ${S.materiales.map(m=>`<td>${f(S.r_cmd.reduce((s,r)=>s+(r.mats[m.nombre]?r.mats[m.nombre].cant:0),0),0)}</td>`).join('')}
+        ${S.materiales.map(m=>`<td>${f(S.r_cmd.reduce((s,r)=>s+(r.mats[m.nombre]?r.mats[m.nombre].costo:0),0),4)}</td>`).join('')}
+        <td>${f(S.r_cmd.reduce((s,r)=>s+r.total,0),4)}</td>
+      </tr>
+    </tbody>
+  </table></div>`;
+}
+
+function p3(){
+  if(!S.calculated){needCalc();return;}
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">👷 P3 — CPD <small>Costo de Personal Directo por Actividad</small></div>
+  <div class="alert a-info">Costo = Horas_Efectivas × Tasa_Hora &nbsp;|&nbsp; ${S.personal.map(p=>`${p.nombre}: S/ ${f(p.tasa,4)}/hr`).join(' | ')}</div>
+  <div class="twrap"><table>
+    <thead>
+      <tr><th rowspan="3">No</th><th rowspan="3">Actividad</th><th rowspan="3">CA</th><th rowspan="3">Hrs</th>
+        <th colspan="${S.personal.length}">Horas Efectivas</th>
+        <th colspan="${S.personal.length}">Costo Personal S/</th>
+        <th rowspan="3">Total CPD S/</th></tr>
+      <tr class="sub">${S.personal.map(p=>`<th>${p.nombre}</th>`).join('')}${S.personal.map(p=>`<th>${p.nombre}</th>`).join('')}</tr>
+      <tr class="sub2">${S.personal.map(_=>`<th>HE</th>`).join('')}${S.personal.map(_=>`<th>S/</th>`).join('')}</tr>
+    </thead>
+    <tbody>
+      ${S.r_cpd.map((r,i)=>`<tr>
+        <td class="C">${i+1}</td><td class="L">${r.actividad}</td>
+        <td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td><td>${f(r.hrs,1)}</td>
+        ${S.personal.map(p=>`<td>${r.pers[p.nombre]&&r.pers[p.nombre].hrs?f(r.pers[p.nombre].hrs,1):''}</td>`).join('')}
+        ${S.personal.map(p=>`<td>${r.pers[p.nombre]&&r.pers[p.nombre].costo?f(r.pers[p.nombre].costo):''}</td>`).join('')}
+        <td style="color:var(--accent)">${f(r.total)}</td>
+      </tr>`).join('')}
+      <tr class="trow"><td></td><td class="L">TOTAL</td><td></td>
+        <td>${f(S.r_cpd.reduce((s,r)=>s+r.hrs,0),1)}</td>
+        ${S.personal.map(p=>`<td>${f(S.r_cpd.reduce((s,r)=>s+(r.pers[p.nombre]?r.pers[p.nombre].hrs:0),0),1)}</td>`).join('')}
+        ${S.personal.map(p=>`<td>${f(S.r_cpd.reduce((s,r)=>s+(r.pers[p.nombre]?r.pers[p.nombre].costo:0),0))}</td>`).join('')}
+        <td>${f(S.r_cpd.reduce((s,r)=>s+r.total,0))}</td>
+      </tr>
+    </tbody>
+  </table></div>`;
+}
+
+function p4a(){
+  if(!S.loaded){noData();return;}
+  const allCAs=[...new Set(S.centros.map(c=>c.nombre_ca))];
+  const chainCAs=cadenaCAs();
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">🔀 P4a — EC→CA <small>Distribución Costos Indirectos a Centros de Actividad</small></div>
+  <div class="tabs">
+    <span class="tab on" onclick="tabSwitch(this,'p4a-ind')">P4a1 — Configuración Inductores</span>
+    <span class="tab" onclick="tabSwitch(this,'p4a-calc')">P4a2 — Reparto Proporcional (calculado)</span>
+  </div>
+  <div id="p4a-ind">
+    <div class="alert a-info">Matriz de inductores ingresados en Config_P4a_Inductores. Fórmula: Costo_CI × (Valor_CA / Suma_Fila)</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Elemento CI</th><th>Costo S/</th><th>Inductor</th>${allCAs.map(ca=>`<th style="${chainCAs.includes(ca)?'color:var(--green)':''}">${ca}</th>`).join('')}<th>Total Ind.</th></tr></thead>
+      <tbody>
+        ${S.r_p4a.map(r=>`<tr>
+          <td class="L">${r.elem_ci}</td><td>${f(r.costo)}</td>
+          <td class="L" style="color:var(--dim);font-family:var(--sans)">${r.inductor}</td>
+          ${allCAs.map(ca=>`<td>${r.por_ca[ca]?f(r.por_ca[ca]):''}</td>`).join('')}
+          <td>${f(r.total)}</td>
+        </tr>`).join('')}
+        <tr class="trow"><td class="L">TOTAL</td><td>${f(S.costos_ind.reduce((s,e)=>s+e.costo,0))}</td><td></td>
+          ${allCAs.map(ca=>`<td>${f(S.r_p4a.reduce((s,r)=>s+(r.por_ca[ca]||0),0))}</td>`).join('')}
+          <td></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div id="p4a-calc" style="display:none">
+    <div class="alert a-info">Costos Indirectos distribuidos a cada CA. Los CAs de la cadena se resaltan en verde.</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Elemento CI</th><th>Costo Total S/</th><th>Inductor</th>${allCAs.map(ca=>`<th style="${chainCAs.includes(ca)?'color:var(--green)':''}">${ca}</th>`).join('')}<th>TOTAL S/</th></tr></thead>
+      <tbody>
+        ${S.r_p4a2.map(r=>`<tr>
+          <td class="L">${r.elem_ci}</td><td>${f(r.costo)}</td>
+          <td class="L" style="color:var(--dim);font-family:var(--sans)">${r.inductor}</td>
+          ${allCAs.map(ca=>`<td style="${chainCAs.includes(ca)?'color:var(--green)':''}">${f(r.por_ca[ca]||0)}</td>`).join('')}
+          <td style="color:var(--accent)">${f(r.total)}</td>
+        </tr>`).join('')}
+        <tr class="trow"><td class="L">TOTAL</td><td>${f(S.costos_ind.reduce((s,e)=>s+e.costo,0))}</td><td></td>
+          ${allCAs.map(ca=>`<td>${f(S.r_p4a2.reduce((s,r)=>s+(r.por_ca[ca]||0),0))}</td>`).join('')}
+          <td>${f(S.costos_ind.reduce((s,e)=>s+e.costo,0))}</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="alert a-info">CI Total Cadena (${chainCAs.join(', ')}): <strong style="color:var(--green)">S/ ${f(S.r_p4a2.reduce((s,r)=>s+chainCAs.reduce((ss,ca)=>ss+(r.por_ca[ca]||0),0),0))}</strong></div>
+  </div>`;
+}
+
+function p4b(){
+  if(!S.calculated){needCalc();return;}
+  const chainCAs=cadenaCAs();
+  const acts=cadenaActs();
+  let html=`<div class="ptitle">🔀 P4b — CI→Actividades <small>Distribución CI de cada CA a sus actividades</small></div>
+  <div class="tabs">
+    ${chainCAs.map((ca,i)=>`<span class="tab ${i===0?'on':''}" onclick="tabSwitch(this,'p4b-${i}')">${ca}</span>`).join('')}
+  </div>`;
+
+  chainCAs.forEach((ca,idx)=>{
+    const actsCA=acts.filter(a=>a.ca===ca).map(a=>a.actividad);
+    const allActsCA=S.actividades.filter(a=>a.ca===ca).map(a=>a.actividad);
+    const ciEnCA=S.r_p4a2.reduce((s,r)=>s+(r.por_ca[ca]||0),0);
+    html+=`<div id="p4b-${idx}" style="${idx>0?'display:none':''}">
+    <div class="alert a-info">CA: <strong style="color:var(--accent)">${ca}</strong> — ${actsCA.length} actividades en cadena — CI recibido de P4a: <strong>S/ ${f(ciEnCA)}</strong></div>
+    <div class="tabs" style="margin-bottom:10px">
+      <span class="tab on" onclick="tabSwitch(this,'p4b-${idx}-ind')">P4b1 — Configuración e Inductores</span>
+      <span class="tab" onclick="tabSwitch(this,'p4b-${idx}-calc')">P4b2 — Reparto Proporcional Calculado</span>
+    </div>
+    <div id="p4b-${idx}-ind">
+    <div class="twrap"><table>
+      <thead>
+        <tr><th>Elemento CI</th><th>Costo en CA S/</th><th>Inductor</th>${actsCA.map(a=>`<th style="max-width:90px;white-space:normal">${a}</th>`).join('')}<th>Total Ind.</th></tr>
+      </thead>
+      <tbody>
+        ${S.costos_ind.map(ciRow=>{
+          const eci=ciRow.nombre_ci;
+          const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+          const costoCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+          const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+          const inductor=filas.length?filas[0].inductor:'';
+          // Total sobre TODAS las actividades del CA
+          const total=allActsCA.reduce((s,act)=>{const fi=filas.find(r=>r.actividad===act);return s+(fi?fi.valor:0);},0);
+          return `<tr><td class="L">${eci}</td><td>${f(costoCA)}</td>
+            <td class="L" style="color:var(--dim);font-family:var(--sans)">${inductor}</td>
+            ${actsCA.map(act=>{const fi=filas.find(r=>r.actividad===act);return `<td>${fi?f(fi.valor):f(0)}</td>`;}).join('')}
+            <td>${f(total)}</td></tr>`;
+        }).join('')}
+        <tr class="trow"><td class="L">TOTAL</td><td>${f(ciEnCA)}</td><td></td>
+          ${actsCA.map(_=>`<td></td>`).join('')}<td></td>
+        </tr>
+      </tbody>
+    </table></div></div>
+    <div id="p4b-${idx}-calc" style="display:none">
+    <div class="twrap"><table>
+      <thead>
+        <tr><th>Elemento CI</th><th>Costo en CA S/</th><th>Inductor</th>${actsCA.map(a=>`<th style="max-width:90px;white-space:normal">${a}</th>`).join('')}<th>TOTAL S/</th></tr>
+      </thead>
+      <tbody>
+        ${S.costos_ind.map(ciRow=>{
+          const eci=ciRow.nombre_ci;
+          const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+          const costoCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+          const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+          const inductor=filas.length?filas[0].inductor:'';
+          // Denominador: suma de inductores sobre TODAS las actividades del CA
+          const totalInd=allActsCA.reduce((s,act)=>{const fi=filas.find(r=>r.actividad===act);return s+(fi?fi.valor:0);},0);
+          // Suma solo de actividades de cadena para mostrar total
+          const totalCadena=actsCA.reduce((s,act)=>{
+            const fi=filas.find(r=>r.actividad===act);
+            const v=fi?fi.valor:0;
+            return s+(totalInd>0?costoCA*(v/totalInd):0);
+          },0);
+          return `<tr><td class="L">${eci}</td><td>${f(costoCA)}</td>
+            <td class="L" style="color:var(--dim);font-family:var(--sans)">${inductor}</td>
+            ${actsCA.map(act=>{
+              const fi=filas.find(r=>r.actividad===act);
+              const v=fi?fi.valor:0;
+              const asig=totalInd>0?costoCA*(v/totalInd):0;
+              return `<td style="${asig>0?'color:var(--accent)':''}">${f(asig)}</td>`;
+            }).join('')}
+            <td style="color:var(--accent)">${f(totalCadena)}</td></tr>`;
+        }).join('')}
+        <tr class="trow"><td class="L">TOTAL CI Cadena</td><td>${f(ciEnCA)}</td><td></td>
+          ${actsCA.map(act=>`<td style="color:var(--accent)">${f(S.r_p4b2[ca]?S.r_p4b2[ca][act]||0:0)}</td>`).join('')}
+          <td style="color:var(--accent)">${f(actsCA.reduce((s,act)=>s+(S.r_p4b2[ca]?S.r_p4b2[ca][act]||0:0),0))}</td>
+        </tr>
+      </tbody>
+    </table></div></div>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML=html;
+}
+
+function res(){
+  if(!S.calculated){needCalc();return;}
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">📊 Resumen de Costos <small>Hoja de Costos por Actividad de la Cadena de Suministro</small></div>
+  <div class="cards" style="margin-bottom:12px">
+    <div class="card"><div class="clbl">COSTO TOTAL CADENA S/</div><div class="cval sm green">${f(grand)}</div></div>
+    <div class="card"><div class="clbl">CMD TOTAL S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.cmd,0),4)}</div></div>
+    <div class="card"><div class="clbl">CPD TOTAL S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.cpd,0))}</div></div>
+    <div class="card"><div class="clbl">CI TOTAL S/</div><div class="cval sm">${f(S.r_resumen.reduce((s,r)=>s+r.ci,0))}</div></div>
+  </div>
+  <div class="twrap"><table>
+    <thead>
+      <tr>
+        <th rowspan="3">No</th><th rowspan="3">Actividad</th><th rowspan="3">CA</th><th rowspan="3">Hrs</th>
+        <th colspan="${S.materiales.length+1}">CMD — Costo Material Directo S/</th>
+        <th colspan="${S.personal.length+1}">CPD — Costo Personal Directo S/</th>
+        <th rowspan="3">CI S/</th><th rowspan="3">TOTAL S/</th><th rowspan="3">% Relev.</th><th rowspan="3">Clasif.</th>
+      </tr>
+      <tr class="sub">
+        ${S.materiales.map(m=>`<th>${m.nombre}</th>`).join('')}<th>TOTAL CMD</th>
+        ${S.personal.map(p=>`<th>${p.nombre}</th>`).join('')}<th>TOTAL CPD</th>
+      </tr>
+      <tr class="sub2">
+        ${S.materiales.map(_=>`<th>S/</th>`).join('')}<th>S/</th>
+        ${S.personal.map(_=>`<th>S/</th>`).join('')}<th>S/</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${S.r_resumen.map((r,i)=>`<tr>
+        <td class="C">${i+1}</td><td class="L">${r.actividad}</td>
+        <td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td>
+        <td>${f(r.hrs,1)}</td>
+        ${S.materiales.map(m=>`<td>${S.r_cmd[i].mats[m.nombre]&&S.r_cmd[i].mats[m.nombre].costo?f(S.r_cmd[i].mats[m.nombre].costo,4):''}</td>`).join('')}
+        <td>${f(r.cmd,4)}</td>
+        ${S.personal.map(p=>`<td>${S.r_cpd[i].pers[p.nombre]&&S.r_cpd[i].pers[p.nombre].costo?f(S.r_cpd[i].pers[p.nombre].costo):''}</td>`).join('')}
+        <td>${f(r.cpd)}</td>
+        <td>${f(r.ci)}</td>
+        <td style="color:var(--accent);font-weight:700">${f(r.total)}</td>
+        <td>${pct(r.pct)}</td>
+        <td class="C">${bdg(r.clasif)}</td>
+      </tr>`).join('')}
+      <tr class="trow">
+        <td></td><td class="L">TOTAL</td><td></td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.hrs,0),1)}</td>
+        ${S.materiales.map(m=>`<td>${f(S.r_cmd.reduce((s,r)=>s+(r.mats[m.nombre]?r.mats[m.nombre].costo:0),0),4)}</td>`).join('')}
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.cmd,0),4)}</td>
+        ${S.personal.map(p=>`<td>${f(S.r_cpd.reduce((s,r)=>s+(r.pers[p.nombre]?r.pers[p.nombre].costo:0),0))}</td>`).join('')}
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.cpd,0))}</td>
+        <td>${f(S.r_resumen.reduce((s,r)=>s+r.ci,0))}</td>
+        <td style="color:var(--accent)">${f(grand)}</td>
+        <td>100.00%</td><td></td>
+      </tr>
+    </tbody>
+  </table></div>`;
+}
+
+function p4c(){
+  if(!S.calculated){needCalc();return;}
+  if(!S.p4c_oc.length){
+    document.getElementById('content').innerHTML=`<div class="ptitle">🎯 P4c — Act→OC</div><div class="alert a-warn">No se encontraron objetos de costo en Config_P4c_Inductores.</div>`;return;
+  }
+  const ocKeys=S.p4c_oc.map(o=>o.codigo_oc.replace(/\s+/g,'_'));
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">🎯 P4c — Act→OC <small>Asignación de costos a Objetos de Costo</small></div>
+  <div class="tabs">
+    <span class="tab on" onclick="tabSwitch(this,'p4c-dist')">Distribución</span>
+    <span class="tab" onclick="tabSwitch(this,'p4c-cu')">Costos Unitarios</span>
+  </div>
+  <div id="p4c-dist">
+  <div class="twrap"><table>
+    <thead>
+      <tr><th rowspan="2">Actividad</th><th rowspan="2">CA</th><th rowspan="2">Costo Total S/</th><th rowspan="2">Inductor</th>
+        ${S.p4c_oc.map(o=>`<th>${o.codigo_oc}<br><span style="font-size:8px;font-weight:400;color:var(--dim)">${o.descripcion}</span></th>`).join('')}
+        <th rowspan="2">TOTAL S/</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${S.r_p4c.map(r=>`<tr>
+        <td class="L">${r.actividad}</td>
+        <td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td>
+        <td>${f(r.costo)}</td>
+        <td class="L" style="color:var(--dim);font-family:var(--sans);font-size:10px">${r.inductor}</td>
+        ${ocKeys.map(k=>`<td>${r.por_oc[k]?f(r.por_oc[k]):''}</td>`).join('')}
+        <td style="color:var(--accent)">${f(r.total)}</td>
+      </tr>`).join('')}
+      <tr class="trow"><td class="L">TOTAL</td><td></td><td>${f(grand)}</td><td></td>
+        ${ocKeys.map(k=>`<td>${f(S.r_oc_totales[k]||0)}</td>`).join('')}
+        <td>${f(grand)}</td>
+      </tr>
+    </tbody>
+  </table></div>
+  </div>
+  <div id="p4c-cu" style="display:none">
+  <div class="alert a-info">Costo Unitario = Costo Total OC ÷ Cantidad (Magnitud)</div>
+  <div class="twrap"><table>
+    <thead><tr><th>Código OC</th><th>Descripción</th><th>Costo Total S/</th><th>Magnitud</th><th>Cantidad</th><th>Costo Unitario S/</th></tr></thead>
+    <tbody>
+      ${S.p4c_oc.map((o,i)=>{
+        const k=o.codigo_oc.replace(/\s+/g,'_');
+        const costo=S.r_oc_totales[k]||0;
+        const cu=o.cantidad>0?costo/o.cantidad:0;
+        return `<tr>
+          <td class="C" style="color:var(--accent);font-weight:700;font-family:var(--mono)">${o.codigo_oc}</td>
+          <td class="L">${o.descripcion}</td><td>${f(costo)}</td>
+          <td class="L">${o.magnitud}</td><td>${f(o.cantidad,0)}</td>
+          <td style="color:var(--green);font-weight:700;font-size:12px">${f(cu,4)}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>
+  </div>`;
+}
+
+function anal(){
+  if(!S.calculated){needCalc();return;}
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+  const avT=S.r_resumen.filter(r=>r.clasif==='AV').reduce((s,r)=>s+r.total,0);
+  const navnT=S.r_resumen.filter(r=>r.clasif==='NAVN').reduce((s,r)=>s+r.total,0);
+  const naviT=S.r_resumen.filter(r=>r.clasif==='NAVI').reduce((s,r)=>s+r.total,0);
+  const byCA={};
+  S.r_resumen.forEach(r=>{if(!byCA[r.ca])byCA[r.ca]=0;byCA[r.ca]+=r.total;});
+  const top5=[...S.r_resumen].sort((a,b)=>b.total-a.total).slice(0,5);
+  const maxTop=top5[0]?.total||1;
+
+  document.getElementById('content').innerHTML=`
+  <div class="ptitle">📈 Análisis de Valor Agregado</div>
+  <div class="cards">
+    <div class="card"><div class="clbl">⬤ VALOR AGREGADO</div><div class="cval sm green">S/ ${f(avT)}</div><div style="font-size:10px;color:var(--dim);margin-top:3px">${pct(grand>0?avT/grand*100:0)}</div></div>
+    <div class="card"><div class="clbl">□ NAVN — NECESARIO</div><div class="cval sm yellow">S/ ${f(navnT)}</div><div style="font-size:10px;color:var(--dim);margin-top:3px">${pct(grand>0?navnT/grand*100:0)}</div></div>
+    <div class="card"><div class="clbl">▷ NAVI — INNECESARIO</div><div class="cval sm red">S/ ${f(naviT)}</div><div style="font-size:10px;color:var(--dim);margin-top:3px">${pct(grand>0?naviT/grand*100:0)}</div></div>
+    <div class="card"><div class="clbl">COSTO TOTAL CADENA</div><div class="cval sm">S/ ${f(grand)}</div></div>
+  </div>
+  <div class="mgrid">
+    <div class="mcard"><div class="mhead">TOP 5 ACTIVIDADES POR COSTO</div>
+    <div class="barchart">${top5.map(r=>{const w=r.total/maxTop*100;const col=r.clasif==='AV'?'var(--green)':r.clasif==='NAVN'?'var(--yellow)':'var(--red)';
+      return `<div class="barrow"><div class="barlbl"><span>${r.actividad}</span><span>S/ ${f(r.total)}</span></div>
+        <div class="bartrack"><div class="barfill" style="width:${w}%;background:${col}"></div></div></div>`;}).join('')}
+    </div></div>
+    <div class="mcard"><div class="mhead">COSTO POR CENTRO DE ACTIVIDAD</div>
+    <div class="barchart">${Object.entries(byCA).sort((a,b)=>b[1]-a[1]).map(([ca,tot])=>{const w=tot/grand*100;
+      return `<div class="barrow"><div class="barlbl"><span>${ca}</span><span>S/ ${f(tot)} (${pct(w)})</span></div>
+        <div class="bartrack"><div class="barfill" style="width:${w}%;background:var(--accent2)"></div></div></div>`;}).join('')}
+    </div></div>
+  </div>
+  <div class="mcard"><div class="mhead">DETALLE POR CLASIFICACIÓN</div>
+  <div class="twrap"><table>
+    <thead><tr><th>Clasif.</th><th>Actividad</th><th>CA</th><th>Total S/</th><th>% Relevancia</th><th>Diagnóstico</th></tr></thead>
+    <tbody>
+      ${[...S.r_resumen].sort((a,b)=>{const o={AV:0,NAVN:1,NAVI:2};return(o[a.clasif]||0)-(o[b.clasif]||0);}).map(r=>`<tr>
+        <td class="C">${bdg(r.clasif)}</td>
+        <td class="L">${r.actividad}</td>
+        <td class="C" style="color:var(--accent);font-size:10px">${r.ca}</td>
+        <td style="color:var(--accent)">${f(r.total)}</td>
+        <td>${pct(r.pct)}</td>
+        <td class="L" style="font-family:var(--sans);font-size:10px;white-space:normal;color:var(--dim)">${
+          r.clasif==='AV'?'Agrega valor — mantener y optimizar':
+          r.clasif==='NAVN'?'Necesario pero sin valor agregado — reducir tiempo y costo':
+          r.clasif==='NAVI'?'⚠ No agrega valor — candidato a eliminar':
+          'Sin clasificación'
+        }</td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div></div>`;
+}
+
+// ── Tab switch genérico ──────────────────────────────
+function tabSwitch(el,targetId){
+  const tabs=el.parentElement.querySelectorAll('.tab');
+  tabs.forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  // Ocultar hermanos del target
+  const target=document.getElementById(targetId);
+  if(!target)return;
+  const parent=target.parentElement;
+  // Detectar prefijo
+  const prefix=targetId.replace(/-[^-]*$/,'');
+  parent.querySelectorAll(`[id^="${prefix}-"]`).forEach(el=>{
+    if(el.id!==targetId&&!el.classList.contains('tabs'))el.style.display='none';
+  });
+  target.style.display='block';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT REPORT
+// ═══════════════════════════════════════════════════════════════
+function exportReport(){
+  if(!S.calculated){status('⚠ Calcule primero.','warn');return;}
+  const wb=XLSX.utils.book_new();
+  const grand=S.r_resumen.reduce((s,r)=>s+r.total,0);
+
+  function applyStyles(ws) {
+    if(!ws['!ref']) return;
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    for(let R = range.s.r; R <= range.e.r; ++R) {
+      for(let C = range.s.c; C <= range.e.c; ++C) {
+        const cell = ws[XLSX.utils.encode_cell({r:R, c:C})];
+        if(!cell) continue;
+        if(!cell.s) cell.s = {};
+        
+        if(R === 0) {
+          cell.s = {
+            font: { bold: true, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "0A2540" } },
+            alignment: { horizontal: "center", vertical: "center" },
+            border: { top: {style:'thin',color:{rgb:"2D4460"}}, bottom: {style:'thin',color:{rgb:"2D4460"}}, left: {style:'thin',color:{rgb:"2D4460"}}, right: {style:'thin',color:{rgb:"2D4460"}} }
+          };
+        } else if (cell.v === 'TOTAL' || R === range.e.r) {
+          cell.s = {
+            font: { bold: true, color: { rgb: "000000" } },
+            fill: { fgColor: { rgb: "E2EBF5" } },
+            alignment: { horizontal: (typeof cell.v === 'number' ? 'right' : 'center') },
+            border: { top: {style:'medium',color:{rgb:"00C2DE"}} }
+          };
+          if(typeof cell.v === 'number') {
+            cell.s.numFmt = "#,##0.00";
+          }
+        } else {
+          cell.s = {
+            font: { color: { rgb: "000000" } },
+            border: { top: {style:'thin',color:{rgb:"CCCCCC"}}, bottom: {style:'thin',color:{rgb:"CCCCCC"}}, left: {style:'thin',color:{rgb:"CCCCCC"}}, right: {style:'thin',color:{rgb:"CCCCCC"}} }
+          };
+          if(typeof cell.v === 'number') {
+            cell.s.alignment = { horizontal: "right" };
+            cell.s.numFmt = "#,##0.00";
+          }
+        }
+      }
+    }
+  }
+
+  // 1. Diagrama Costos
+  const symMap={AV:'⬤',NAVN:'□',NAVI:'▷'};
+  const asmeData = [
+    ['No','Símbolo','Actividad','CA','Horas','CMD S/','CPD S/','CI S/','TOTAL S/','% Relevancia','Clasificación'],
+    ...S.r_resumen.map((r,i)=>[i+1, symMap[r.clasif]||'', r.actividad, r.ca, r.hrs, r.cmd, r.cpd, r.ci, r.total, r.pct/100, r.clasif]),
+    ['','','TOTAL','', S.r_resumen.reduce((s,r)=>s+r.hrs,0), S.r_resumen.reduce((s,r)=>s+r.cmd,0), S.r_resumen.reduce((s,r)=>s+r.cpd,0), S.r_resumen.reduce((s,r)=>s+r.ci,0), grand, 1, '']
+  ];
+  let wsAsme = XLSX.utils.aoa_to_sheet(asmeData);
+  applyStyles(wsAsme);
+  XLSX.utils.book_append_sheet(wb, wsAsme, 'Diagrama Costos');
+
+  // 2. P1 CMD
+  const p1Data = [
+    ['No','Actividad','CA','Hrs',...S.materiales.map(m=>m.nombre+' Cant'),...S.materiales.map(m=>m.nombre+' S/'),'Total CMD S/'],
+    ...S.r_cmd.map((r,i)=>[i+1,r.actividad,r.ca,r.hrs,
+      ...S.materiales.map(m=>r.mats[m.nombre]?r.mats[m.nombre].cant:0),
+      ...S.materiales.map(m=>r.mats[m.nombre]?r.mats[m.nombre].costo:0),r.total]),
+    ['','TOTAL','',S.r_cmd.reduce((s,r)=>s+r.hrs,0),
+      ...S.materiales.map(m=>S.r_cmd.reduce((s,r)=>s+(r.mats[m.nombre]?r.mats[m.nombre].cant:0),0)),
+      ...S.materiales.map(m=>S.r_cmd.reduce((s,r)=>s+(r.mats[m.nombre]?r.mats[m.nombre].costo:0),0)),
+      S.r_cmd.reduce((s,r)=>s+r.total,0)]
+  ];
+  let wsP1 = XLSX.utils.aoa_to_sheet(p1Data);
+  applyStyles(wsP1);
+  XLSX.utils.book_append_sheet(wb, wsP1, 'P1 CMD');
+
+  // 3. P3 CPD
+  const p3Data = [
+    ['No','Actividad','CA','Hrs',...S.personal.map(p=>p.nombre+' HE'),...S.personal.map(p=>p.nombre+' S/'),'Total CPD S/'],
+    ...S.r_cpd.map((r,i)=>[i+1,r.actividad,r.ca,r.hrs,
+      ...S.personal.map(p=>r.pers[p.nombre]?r.pers[p.nombre].hrs:0),
+      ...S.personal.map(p=>r.pers[p.nombre]?r.pers[p.nombre].costo:0),r.total]),
+    ['','TOTAL','',S.r_cpd.reduce((s,r)=>s+r.hrs,0),
+      ...S.personal.map(p=>S.r_cpd.reduce((s,r)=>s+(r.pers[p.nombre]?r.pers[p.nombre].hrs:0),0)),
+      ...S.personal.map(p=>S.r_cpd.reduce((s,r)=>s+(r.pers[p.nombre]?r.pers[p.nombre].costo:0),0)),
+      S.r_cpd.reduce((s,r)=>s+r.total,0)]
+  ];
+  let wsP3 = XLSX.utils.aoa_to_sheet(p3Data);
+  applyStyles(wsP3);
+  XLSX.utils.book_append_sheet(wb, wsP3, 'P3 CPD');
+
+  // 4. P4a EC->CA calculado
+  const allCAs=[...new Set(S.centros.map(c=>c.nombre_ca))];
+  const p4aData = [
+    ['Elemento CI','Costo S/','Inductor',...allCAs,'TOTAL S/'],
+    ...S.r_p4a2.map(r=>[r.elem_ci,r.costo,r.inductor,...allCAs.map(ca=>r.por_ca[ca]||0),r.total]),
+    ['TOTAL', S.costos_ind.reduce((s,e)=>s+e.costo,0), '', ...allCAs.map(ca=>S.r_p4a2.reduce((s,r)=>s+(r.por_ca[ca]||0),0)), S.costos_ind.reduce((s,e)=>s+e.costo,0)]
+  ];
+  let wsP4a = XLSX.utils.aoa_to_sheet(p4aData);
+  applyStyles(wsP4a);
+  XLSX.utils.book_append_sheet(wb, wsP4a, 'P4a EC-CA');
+
+  // 5. P4b CI->Actividades (por CA)
+  const acts=cadenaActs();
+  const chainCAs=cadenaCAs();
+  chainCAs.forEach(ca=>{
+    const actsCA=acts.filter(a=>a.ca===ca).map(a=>a.actividad);
+    const allActsCA=S.actividades.filter(a=>a.ca===ca).map(a=>a.actividad);
+    const ciEnCA=S.r_p4a2.reduce((s,r)=>s+(r.por_ca[ca]||0),0);
+    
+    const p4bData = [
+      ['Elemento CI', 'Costo en CA S/', 'Inductor', ...actsCA, 'TOTAL S/']
+    ];
+    
+    S.costos_ind.forEach(ciRow=>{
+      const eci=ciRow.nombre_ci;
+      const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+      const costoCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+      const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+      const inductor=filas.length?filas[0].inductor:'';
+      const totalInd=allActsCA.reduce((s,act)=>{const fi=filas.find(r=>r.actividad===act);return s+(fi?fi.valor:0);},0);
+      
+      const totalCadena=actsCA.reduce((s,act)=>{
+        const fi=filas.find(r=>r.actividad===act);
+        const v=fi?fi.valor:0;
+        return s+(totalInd>0?costoCA*(v/totalInd):0);
+      },0);
+      
+      const row = [eci, costoCA, inductor];
+      actsCA.forEach(act=>{
+        const fi=filas.find(r=>r.actividad===act);
+        const v=fi?fi.valor:0;
+        const asig=totalInd>0?costoCA*(v/totalInd):0;
+        row.push(asig);
+      });
+      row.push(totalCadena);
+      p4bData.push(row);
+    });
+    
+    const rowTotal = ['TOTAL', ciEnCA, ''];
+    actsCA.forEach(act=>{
+      rowTotal.push(S.costos_ind.reduce((s,ciRow)=>{
+        const eci=ciRow.nombre_ci;
+        const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+        const costoCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+        const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+        const totalInd=allActsCA.reduce((sum,a)=>{const fi=filas.find(x=>x.actividad===a);return sum+(fi?fi.valor:0);},0);
+        const fi=filas.find(r=>r.actividad===act);
+        const v=fi?fi.valor:0;
+        return s+(totalInd>0?costoCA*(v/totalInd):0);
+      },0));
+    });
+    rowTotal.push(S.costos_ind.reduce((s,ciRow)=>{
+      const eci=ciRow.nombre_ci;
+      const p4a2row=S.r_p4a2.find(r=>r.elem_ci===eci);
+      const costoCA=p4a2row?p4a2row.por_ca[ca]||0:0;
+      const filas=S.p4b_ind.filter(r=>r.ca===ca&&r.elemento_ci===eci);
+      const totalInd=allActsCA.reduce((sum,a)=>{const fi=filas.find(x=>x.actividad===a);return sum+(fi?fi.valor:0);},0);
+      return s + actsCA.reduce((sumAct,act)=>{
+        const fi=filas.find(r=>r.actividad===act);
+        const v=fi?fi.valor:0;
+        return sumAct+(totalInd>0?costoCA*(v/totalInd):0);
+      },0);
+    },0));
+    p4bData.push(rowTotal);
+    
+    let wsP4b = XLSX.utils.aoa_to_sheet(p4bData);
+    applyStyles(wsP4b);
+    XLSX.utils.book_append_sheet(wb, wsP4b, ('P4b ' + ca).substring(0,31));
+  });
+
+  // 6. Análisis Valor
+  const analData = [
+    ['Clasif.', 'Actividad', 'CA', 'Total S/', '% Relevancia', 'Diagnóstico'],
+    ...[...S.r_resumen].sort((a,b)=>{const o={AV:0,NAVN:1,NAVI:2};return(o[a.clasif]||0)-(o[b.clasif]||0);}).map(r => [
+      r.clasif,
+      r.actividad,
+      r.ca,
+      r.total,
+      r.pct/100,
+      r.clasif==='AV'?'Agrega valor — mantener y optimizar':
+      r.clasif==='NAVN'?'Necesario pero sin valor agregado — reducir tiempo y costo':
+      r.clasif==='NAVI'?'⚠ No agrega valor — candidato a eliminar':
+      'Sin clasificación'
+    ]),
+    ['TOTAL', '', '', grand, 1, '']
+  ];
+  let wsAnal = XLSX.utils.aoa_to_sheet(analData);
+  applyStyles(wsAnal);
+  XLSX.utils.book_append_sheet(wb, wsAnal, 'Análisis Valor');
+
+  const ts=new Date().toISOString().slice(0,10);
+  const fn = `SCC_Reporte_${ts}.xlsx`;
+  if (window.pywebview && window.pywebview.api) {
+      status('⌛ Guardando reporte...','warn');
+      const b64 = XLSX.write(wb, {bookType:'xlsx', type:'base64'});
+      window.pywebview.api.save_file(fn, b64).then(res => {
+          if(res) status(`✅ Reporte exportado: ${res.split(/[\\/]/).pop()}`,'ok');
+          else status('⚠ Exportación cancelada','warn');
+      }).catch(err => status('❌ Error: '+err,'err'));
+  } else {
+      XLSX.writeFile(wb, fn);
+      status(`✅ Reporte exportado: ${fn}`,'ok');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DOWNLOAD TEMPLATE — descarga la plantilla generada
+// ═══════════════════════════════════════════════════════════════
+function downloadTemplate(){
+  status('⬇ Descargando plantilla...','warn');
+  // Crear plantilla inline con XLSX
+  const wb=XLSX.utils.book_new();
+  const sheets={
+    'Maestros_Personal':[
+      ['Nombre','Costo_Mes','Horas_Efectivas'],
+      ['Jefe Producción',6400,192],['Jefe Logística',5680,192],
+      ['Analista',2465,192],['Auxiliar',1856,192],['Operario',1285,168],
+    ],
+    'Maestros_Materiales':[
+      ['Nombre','Unidad_Factura','Costo_Factura','Cantidad_Factura','Equivalencia','Unidad_Consumo','Costo_Unitario'],
+      ['Papel Bond','Caja',1946,10,'1 caja=10 paq x 500 Unid','Unid',0.032983],
+      ['Zuncho','Rollo',1170,18,'1 rollo=100 mt','Mt',0.550847],
+      ['Etiqueta','Caja',192,12,'1 Caja=1,000 etiquetas','Unid',0.013559],
+    ],
+    'Maestros_CentrosActividad':[
+      ['Nombre_CA','Personas_Indirectas'],
+      ['Producción',15],['Logistica',8],['Almacén',4],
+      ['Calidad',3],['Planeamiento',5],['Ingenieria',6],
+      ['Administración',25],['Ventas',18],
+    ],
+    'Maestros_CostosIndirectos':[
+      ['Nombre_CI','Costo'],
+      ['Personal indirecto',35490],['Material indir. cinta',2490],
+      ['Material indir. otros',3590],['Energía Eléctrica',19650],
+      ['Depreciación PC',1268],['Depreciación Impresora',846],
+      ['Internet',590],['Teléfono',5763],
+      ['Depreciación equipos',2684],['Seguros planta',456],
+    ],
+    'Maestros_Actividades':[
+      ['CA','Actividad','Clasificacion','Participa_Cadena'],
+      ['Producción','Elaborar requerimiento','AV','S'],
+      ['Producción','Revisar pedido','NAVN','S'],
+      ['Producción','Enviar pedido a logística','NAVN','S'],
+      ['Producción','Recibir pedido','AV','S'],
+      ['Producción','Tomar tiempos','NAVN','N'],
+      ['Logistica','Verificar stock','NAVI','S'],
+      ['Logistica','Determinar lote compra','AV','S'],
+      ['Logistica','Cotizar proveedores','AV','S'],
+      ['Logistica','Emitir orden compra','AV','S'],
+      ['Logistica','Aprobar pedido','NAVN','S'],
+      ['Almacén','Codificar y registrar ingreso','NAVN','S'],
+      ['Almacén','Enviar orden salida a jefe log.','NAVN','S'],
+      ['Almacén','Registrar orden de salida','NAVN','S'],
+      ['Almacén','Preparar pedido','AV','S'],
+      ['Almacén','Entregar pedido área solicitante','AV','S'],
+      ['Almacén','Archivar pedido y orden de sal.','NAVN','S'],
+    ],
+    'Maestros_RecursosIndirectos':[
+      ['Nombre_Recurso'],
+      ['Material indir. cinta'],['Depreciación PC'],
+      ['Depreciación Impresora'],['Internet'],
+      ['Teléfono'],['Energía Eléctrica'],
+    ],
+    'Consumos_Personal':[
+      ['Actividad','Persona','Horas_Efectivas'],
+      ['Elaborar requerimiento','Analista',280],
+      ['Revisar pedido','Jefe Producción',128],
+      ['Verificar stock','Jefe Logística',7.1],
+      ['Verificar stock','Analista',8.5],
+      ['Preparar pedido','Operario',360],
+    ],
+    'Consumos_Materiales':[
+      ['Actividad','Material','Cantidad'],
+      ['Elaborar requerimiento','Papel Bond',75],
+      ['Preparar pedido','Zuncho',26],
+      ['Preparar pedido','Etiqueta',240],
+    ],
+    'Consumos_Indirectos':[
+      ['Actividad','Recurso_Indirecto'],
+      ['Elaborar requerimiento','Depreciación PC'],
+      ['Elaborar requerimiento','Energía Eléctrica'],
+      ['Preparar pedido','Material indir. cinta'],
+      ['Preparar pedido','Energía Eléctrica'],
+    ],
+    'Config_P4a_Inductores':[
+      ['Elemento_CI','CA','Inductor','Valor'],
+      ['Personal indirecto','Producción','Remun directa',15210.3],
+      ['Personal indirecto','Almacén','Remun directa',4256.2],
+      ['Energía Eléctrica','Producción','Kw-Hr',198.4],
+      ['Energía Eléctrica','Logistica','Kw-Hr',5.8],
+      ['Energía Eléctrica','Almacén','Kw-Hr',12.6],
+      ['Depreciación PC','Producción','# Pcs',15],
+      ['Depreciación PC','Logistica','# Pcs',6],
+      ['Depreciación PC','Almacén','# Pcs',4],
+    ],
+    'Config_P4b_Inductores':[
+      ['CA','Elemento_CI','Inductor','Actividad','Valor'],
+      ['Producción','Energía Eléctrica','# equipo EE','Elaborar requerimiento',2],
+      ['Producción','Energía Eléctrica','# equipo EE','Revisar pedido',1],
+      ['Producción','Depreciación PC','% Dedicación','Elaborar requerimiento',0.05],
+      ['Logistica','Energía Eléctrica','# equipo EE','Verificar stock',1],
+      ['Almacén','Material indir. cinta','Directo','Preparar pedido',0.8],
+      ['Almacén','Material indir. cinta','Directo','Entregar pedido área solicitante',0.2],
+    ],
+  };
+  Object.entries(sheets).forEach(([name,data])=>{
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),name);
+  });
+  // Config_P4c_Inductores
+  const p4cData=[
+    ['TABLA 1 — OBJETOS DE COSTO'],
+    ['Codigo_OC','Descripcion','Magnitud','Cantidad'],
+    ['OC 01','Pedido de Compra','# Pedidos de Compra',80],
+    ['OC 02','Despacho de materiales','# Despacho de materiales',90],
+    ['OC 03','Manipulación materiales','# materiales manipulados',200],
+    ['OC 04','Picking','# items',180],
+    ['OC 05','Gestión de Stock','# artículos en movimiento',350],
+    ['OC 06','Cumplimiento Pedido','# Días de plazo',16],
+    ['OC 07','Eficiencia Logística','# Días promedio de atraso',5],
+    [],
+    ['TABLA 2 — INDUCTORES ACTIVIDAD → OBJETOS DE COSTO'],
+    ['Actividad','Inductor','OC 01','OC 02','OC 03','OC 04','OC 05','OC 06','OC 07'],
+    ['Elaborar requerimiento','Directo','','','','',1,'',''],
+    ['Revisar pedido','Directo','','',1,'','','',''],
+    ['Verificar stock','% Dedicación','','','','',40,25,35],
+    ['Preparar pedido','# pedidos','',6,5,8,7,'',5],
+  ];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(p4cData),'Config_P4c_Inductores');
+  const fn = 'SCC_SOFT_Plantilla_v3.xlsx';
+  if (window.pywebview && window.pywebview.api) {
+      status('⌛ Guardando plantilla...','warn');
+      const b64 = XLSX.write(wb, {bookType:'xlsx', type:'base64'});
+      window.pywebview.api.save_file(fn, b64).then(res => {
+          if(res) status(`✅ Plantilla guardada: ${res.split(/[\\/]/).pop()}`,'ok');
+          else status('⚠ Descarga cancelada','warn');
+      }).catch(err => status('❌ Error: '+err,'err'));
+  } else {
+      XLSX.writeFile(wb, fn);
+      status(`✅ Plantilla descargada: ${fn}`,'ok');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+go('dash');
+</script>
+</body>
+</html>
